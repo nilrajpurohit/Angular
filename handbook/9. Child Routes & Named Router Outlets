@@ -1,0 +1,208 @@
+1. What are Child Routes?
+    Child routes are nested routes that belong to a parent route, creating a hierarchical route structure. When a user navigates to the parent route, a parent component displays with its own <router-outlet> to display child components. This enables complex layouts where different sections of the page can be managed by different child routes.
+
+2. Setting Up Parent Routes
+    Define parent routes with a component and a children array containing child routes. The parent component acts as a container that displays its own content and has a <router-outlet> for its child routes. The parent component's path is prepended to all child paths automatically.
+    
+    Example:
+    export const routes: Routes = [
+      {
+        path: 'admin',
+        component: AdminLayoutComponent,
+        children: [
+          { path: 'users', component: UsersComponent },
+          { path: 'settings', component: SettingsComponent }
+        ]
+      }
+    ];
+    
+    URLs: /admin/users, /admin/settings
+
+3. Child Route Navigation
+    Navigate to child routes using the full path or relative paths. When using routerLink in the parent component's template, you can specify the child path directly. Use absolute paths starting with / or relative paths without the parent path.
+    
+    Example:
+    Absolute: <a routerLink="/admin/users">Users</a>
+    Relative: <a routerLink="users">Users</a> (inside AdminLayout)
+    
+    Programmatically:
+    this.router.navigate(['/admin/users']);
+    this.router.navigate(['./users'], { relativeTo: this.route });
+
+4. Parent Component with Router Outlet
+    Create a parent component that serves as a container for child routes. The parent component must have a <router-outlet> directive where child components will be displayed. The parent component typically handles layout, navigation, and shared logic for all children.
+    
+    Example (AdminLayoutComponent):
+    <nav>
+      <a routerLink="./users" routerLinkActive="active">Users</a>
+      <a routerLink="./settings" routerLinkActive="active">Settings</a>
+    </nav>
+    <router-outlet></router-outlet>
+
+5. Child Route with Parameters
+    Child routes can have their own parameters, creating complex URLs like /admin/users/:id. Parameters work the same way in child routes as in top-level routes. Use ActivatedRoute to access parameters in child components.
+    
+    Example:
+    {
+      path: 'admin',
+      component: AdminLayoutComponent,
+      children: [
+        { path: 'users/:id', component: UserDetailComponent }
+      ]
+    }
+    
+    URL: /admin/users/123
+
+6. What are Named Router Outlets?
+    Named router outlets allow multiple <router-outlet> directives in a single component, each displaying different components based on routes. Each outlet has a name (primary, sidebar, etc.), and you can control what displays in each independently. This enables complex layouts with multiple content areas.
+
+7. Defining Named Outlets
+    Name router outlets using the name attribute: <router-outlet name="sidebar">. The default unnamed outlet has the implicit name "primary". You can have any number of named outlets in a single component, each displaying different routed content.
+    
+    Example:
+    <!-- main content -->
+    <router-outlet></router-outlet>
+    
+    <!-- sidebar content -->
+    <router-outlet name="sidebar"></router-outlet>
+    
+    <!-- footer content -->
+    <router-outlet name="footer"></router-outlet>
+
+8. Routing to Named Outlets
+    Direct components to specific named outlets using the outlet property in routes. When you have multiple outlets, you must explicitly specify which outlet each component should display in. This gives you precise control over which component appears in which section.
+    
+    Example:
+    export const routes: Routes = [
+      { path: 'home', component: HomeComponent },
+      { path: 'users', component: UsersComponent, outlet: 'sidebar' },
+      { path: 'footer-info', component: FooterComponent, outlet: 'footer' }
+    ];
+
+9. Navigation with Named Outlets
+    Use the outlets object in navigation commands to specify which component goes to which outlet. This allows you to update multiple outlets simultaneously or independently as your app needs.
+    
+    Example:
+    this.router.navigate([
+      { outlets: {
+        primary: ['dashboard'],
+        sidebar: ['user-list'],
+        footer: ['footer-info']
+      }}
+    ]);
+    
+    In templates:
+    <a [routerLink]="[{ outlets: { primary: ['home'], sidebar: ['nav'] } }]">
+      Navigate
+    </a>
+
+10. Query Parameters with Named Outlets
+    Query parameters work with named outlets to pass additional data without changing the route structure. They apply globally to all outlets in the navigation, not just one specific outlet. Common uses include filters, sorting, and pagination across multiple outlets.
+    
+    Example:
+    this.router.navigate([
+      { outlets: {
+        primary: ['users'],
+        sidebar: ['filters']
+      }},
+      { queryParams: { sort: 'name', page: 1 } }
+    ]);
+
+11. Auxiliary Routes
+    Auxiliary routes use named outlets to display additional content alongside primary content. They don't affect the main application flow but provide supplementary information. Useful for sidebars, modals, or optional content areas.
+    
+    Example:
+    { path: 'help', component: HelpComponent, outlet: 'help' }
+    { path: 'chat', component: ChatComponent, outlet: 'chat' }
+    
+    URL with auxiliaries: /users(help:true)(chat:true)
+
+12. Relative Navigation with Child Routes
+    Use relativeTo property in navigate() to navigate relative to the current route. This is useful when you're already in a child route and want to navigate to a sibling or parent. RelativeTo keeps your navigation logic independent of absolute paths.
+    
+    Example:
+    // Currently in /admin/users
+    this.router.navigate(['./settings'], { relativeTo: this.route });
+    // Navigates to /admin/settings
+    
+    this.router.navigate(['..'], { relativeTo: this.route });
+    // Goes up one level to /admin
+
+13. Accessing Child Route Parameters
+    In a child component, inject ActivatedRoute and subscribe to params to access both parent and child parameters. Child components can see their own parameters and access parent route information if needed.
+    
+    Example:
+    constructor(private route: ActivatedRoute) {
+      // Child route params
+      this.route.params.subscribe(params => {
+        this.userId = params['id'];
+      });
+      
+      // Access parent params if needed
+      this.route.parent.params.subscribe(parentParams => {
+        this.parentId = parentParams['parentId'];
+      });
+    }
+
+14. Combining Child Routes and Named Outlets
+    Use child routes and named outlets together for complex, multi-level layouts. Define parent routes with children, and each parent component can have multiple named outlets. This creates powerful, nested routing structures for sophisticated applications.
+    
+    Example:
+    {
+      path: 'dashboard',
+      component: DashboardComponent,
+      children: [
+        { path: 'stats', component: StatsComponent, outlet: 'main' },
+        { path: 'graph', component: GraphComponent, outlet: 'sidebar' }
+      ]
+    }
+
+15. Route Outlet Events
+    Router outlet emits events when component activation/deactivation occurs. You can listen to activate and deactivate events to perform cleanup or initialization. This allows you to react to routing changes in parent components.
+    
+    Example:
+    <router-outlet 
+      (activate)="onComponentActivated($event)"
+      (deactivate)="onComponentDeactivated($event)">
+    </router-outlet>
+    
+    onComponentActivated(component: any) {
+      console.log('Component loaded:', component);
+    }
+
+16. Deep Linking with Child Routes
+    Deep links are URLs that point directly to nested child routes, allowing users to bookmark and share specific pages. Angular handles deep linking automatically by parsing the URL and loading all necessary parent components before the child. This enables seamless sharing of specific app states.
+    
+    Example:
+    URL: /admin/users/123/edit
+    User can bookmark this and return to the exact same view later
+
+17. Child Routes & Named Outlets Reference
+    Feature | Purpose | Example
+    --- | --- | ---
+    Child routes | Nested route structure | /admin/users (parent/child)
+    children array | Define child routes | { path: 'admin', children: [...] }
+    Router outlet | Display routed component | <router-outlet></router-outlet>
+    Named outlets | Multiple outlets in one component | <router-outlet name="sidebar">
+    outlet property | Route to specific outlet | { component: X, outlet: 'sidebar' }
+    outlets object | Navigate multiple outlets | { outlets: { primary: [...], sidebar: [...] } }
+    relativeTo | Navigate relative to current route | { relativeTo: this.route }
+    Auxiliary routes | Supplementary route outlets | /home(help:true)(chat:true)
+    ActivatedRoute | Access route params | this.route.params.subscribe(...)
+
+18. Summary
+    Child routes and named outlets create complex, hierarchical layouts:
+    - Child routes nest under parent routes creating URLs like /admin/users
+    - Parent component must have <router-outlet> for child components to display
+    - Navigate to child routes using full paths or relative paths
+    - Named outlets (like 'sidebar', 'footer') display multiple components in one view
+    - Use outlet property in routes to direct components to specific outlets
+    - Navigate multiple outlets simultaneously with outlets object
+    - Query parameters work across all outlets in navigation
+    - Auxiliary routes display optional supplementary content
+    - relativeTo enables flexible, relative navigation
+    - Deep linking allows bookmarking nested routes
+    - Access parent/child parameters via ActivatedRoute
+    - Combine child routes and named outlets for sophisticated layouts
+    
+    Best Practice: Use child routes for related pages under a parent, named outlets for multiple content areas in one view

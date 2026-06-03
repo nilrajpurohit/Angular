@@ -1,0 +1,190 @@
+1. What are Pipes?
+    Pipes transform data for display in templates. They format values without changing the original data.
+    
+    Syntax: {{ value | pipeName }}
+    
+    Chaining: {{ value | pipe1 | pipe2 }}
+
+2. Uppercase Pipe
+    Converts text to uppercase.
+    
+    Syntax: {{ value | uppercase }}
+    
+    Example:
+    {{ 'hello' | uppercase }}
+    Output: HELLO
+
+3. Lowercase Pipe
+    Converts text to lowercase.
+    
+    Syntax: {{ value | lowercase }}
+    
+    Example:
+    {{ 'HELLO' | lowercase }}
+    Output: hello
+
+4. TitleCase Pipe
+    Capitalizes first letter of each word.
+    
+    Syntax: {{ value | titlecase }}
+    
+    Example:
+    {{ 'hello world' | titlecase }}
+    Output: Hello World
+
+5. Currency Pipe
+    Formats numbers as currency.
+    
+    Syntax: {{ value | currency:'currencyCode' }}
+    
+    Example:
+    {{ 1500 | currency:'USD' }}
+    Output: $1,500.00
+
+6. Decimal/Number Pipe
+    Formats numbers with decimal places.
+    
+    Syntax: {{ value | number:'1.2-2' }}
+    (1 digit before decimal, 2-2 digits after)
+    
+    Example:
+    {{ 3.14159 | number:'1.2-2' }}
+    Output: 3.14
+
+7. Percent Pipe
+    Formats numbers as percentages.
+    
+    Syntax: {{ value | percent }}
+    
+    Example:
+    {{ 0.25 | percent }}
+    Output: 25%
+
+8. Date Pipe
+    Formats dates.
+    
+    Syntax: {{ value | date:'format' }}
+    
+    Examples:
+    {{ today | date:'short' }}          // 6/2/26
+    {{ today | date:'mediumDate' }}     // Jun 2, 2026
+    {{ today | date:'dd/MM/yyyy' }}     // 02/06/2026
+
+9. Slice Pipe
+    Extracts substring or array slice.
+    
+    Syntax: {{ value | slice:start:end }}
+    
+    Example:
+    {{ 'Hello World' | slice:0:5 }}
+    Output: Hello
+
+10. JSON Pipe
+    Converts object to JSON string for debugging.
+    
+    Syntax: {{ value | json }}
+    
+    Example:
+    {{ user | json }}
+    Output: { "name": "John", "age": 30 }
+
+11. Async Pipe
+    Subscribes to observable/promise automatically. Unsubscribes on destroy.
+    
+    Syntax: {{ observable$ | async }}
+    
+    Example:
+    <p>{{ userData$ | async }}</p>
+    <li *ngFor="let item of items$ | async">{{ item }}</li>
+
+12. KeyValue Pipe
+    Converts object to array of key-value pairs.
+    
+    Syntax: {{ object | keyvalue }}
+    
+    Example:
+    <div *ngFor="let item of user | keyvalue">
+      {{ item.key }}: {{ item.value }}
+    </div>
+
+13. Custom Pipes - Basic
+    Create reusable pipes with @Pipe decorator.
+    
+    Example:
+    import { Pipe, PipeTransform } from '@angular/core';
+    
+    @Pipe({
+      name: 'reverse',
+      standalone: true
+    })
+    export class ReversePipe implements PipeTransform {
+      transform(value: string): string {
+        return value.split('').reverse().join('');
+      }
+    }
+    
+    Usage: {{ 'hello' | reverse }}
+    Output: olleh
+
+14. Custom Pipes - With Parameters
+    Pipes can accept parameters.
+    
+    Example:
+    @Pipe({ name: 'repeat', standalone: true })
+    export class RepeatPipe implements PipeTransform {
+      transform(value: string, times: number): string {
+        return value.repeat(times);
+      }
+    }
+    
+    Usage: {{ 'ha' | repeat:3 }}
+    Output: hahaha
+
+15. Using Custom Pipes
+    Import pipes in component imports array.
+    
+    Example:
+    @Component({
+      imports: [ReversePipe, RepeatPipe]
+    })
+    export class AppComponent {}
+    
+    Template:
+    {{ text | reverse }}
+    {{ word | repeat:2 }}
+
+16. Chaining Pipes
+    Apply multiple pipes in sequence.
+    
+    Example:
+    {{ 'hello' | uppercase | slice:0:2 }}
+    Output: HE
+    
+    {{ 1500.50 | currency:'USD' | lowercase }}
+    Output: $1,500.50
+
+17. Built-in Pipes Reference
+    Pipe | Purpose | Example
+    --- | --- | ---
+    uppercase | Convert to uppercase | {{ text | uppercase }}
+    lowercase | Convert to lowercase | {{ text | lowercase }}
+    titlecase | Title case | {{ text | titlecase }}
+    currency | Format currency | {{ 1500 | currency:'USD' }}
+    number | Format number | {{ 3.14 | number:'1.2-2' }}
+    percent | Format percent | {{ 0.5 | percent }}
+    date | Format date | {{ today | date:'short' }}
+    slice | Extract substring | {{ text | slice:0:5 }}
+    json | Convert to JSON | {{ obj | json }}
+    async | Handle observables | {{ data$ | async }}
+
+18. Summary
+    Pipes transform data for display:
+    - Use built-in pipes for common transformations
+    - Chain pipes for multiple transformations
+    - Create custom pipes for reusable logic
+    - async pipe automatically handles subscriptions
+    - Import pipes in component imports array
+    - Pipes don't modify original data
+    
+    Common Pattern:
+    {{ value | pipeName:param1:param2 }}

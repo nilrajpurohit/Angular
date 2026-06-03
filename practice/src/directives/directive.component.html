@@ -1,0 +1,28 @@
+<h2>{{title}}</h2>
+<!-- Structural Directives -->
+@if(isLoggedIn){
+    <p>User Logged In</p>
+} @else {
+    <p>Guest Logged In</p>
+}
+@for(user of users; track user.id){
+    <p>{{user.name}} - {{user.age}}</p>
+}
+@switch(userRole) {
+    @case('admin') {
+        <p>Admin User</p>
+    }
+    @case('user') {
+        <p>User</p>
+    }
+    @default {
+        <p>Guest</p>
+    }   
+}
+
+<!-- Attribute Directive -->
+<p [ngClass]="{'highlight': isHighlighted}">This is a paragraph.</p>
+<p [ngStyle]="{'background-color': 'red', 'color': 'white'}">There is an error in this section.</p>
+<input [(ngModel)]="username">
+<p>Hello {{ username }}</p>
+<p [appColor]="'lightblue'">Making this paragraph color in light blue using custom directive. (Hover OR Click)</p>

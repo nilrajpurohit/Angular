@@ -1,0 +1,23 @@
+<!-- 1. Interpolation — display data -->
+<h1>{{ user.name }}</h1>
+
+<!-- 2. Property Binding — bind to DOM property -->
+<img [src]="user.avatarUrl" [alt]="user.name" />
+<button [disabled]="isLoading">Submit</button>
+
+<!-- 3. Event Binding — listen to DOM events -->
+<button (click)="onSubmit()">Click Me</button>
+<input (input)="onInput($event)" />
+
+<!-- 4. Two-Way Binding — sync model and view (requires FormsModule) -->
+<input [(ngModel)]="searchQuery" />
+
+<!-- Template reference variables -->
+<input #emailInput type="email" />
+<button (click)="logValue(emailInput.value)">Log</button>
+
+<!-- Safe navigation operator -->
+<p>{{ user.address?.city }}</p>
+
+<!-- Nullish coalescing in templates (Angular 16+) -->
+<p>{{ user.nickname ?? 'Anonymous' }}</p>

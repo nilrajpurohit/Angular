@@ -1,0 +1,284 @@
+1. What are Templates and Data Binding?
+    In Angular, templates define what the user sees, and data binding connects your component's data with the template.
+    
+    Think of it like this:
+    - Component (TypeScript) = Logic and data
+    - Template (HTML) = User interface
+    - Data Binding = Communication bridge between them
+    
+    A template is an HTML file (or inline HTML) that Angular uses to render the UI. Templates support:
+    - Standard HTML
+    - Interpolation
+    - Property binding
+    - Event binding
+    - Two-way binding
+    - Directives (@if, @for)
+    - Pipes
+
+2. Interpolation {{ }}
+    Interpolation displays component data inside the template using double curly braces.
+    
+    Example:
+    - Component: export class AppComponent { name = 'Angular'; version = 19; }
+    - Template: {{ name }} and Version: {{ version }}
+    - Output: Angular and Version: 19
+    
+    You can also use expressions in interpolation:
+    - {{ 10 + 5 }} outputs 15
+    - {{ name.toUpperCase() }} outputs ANGULAR
+    - You can call component methods and perform calculations
+    
+    Use interpolation to:
+    - Display component properties
+    - Execute component methods that return values
+    - Perform simple operations or string concatenation
+
+3. Property Binding [property]
+    Property binding sends data from component → template element property. It binds a component property to an HTML element's property.
+    
+    Syntax: [property]="componentProperty"
+    
+    Common examples:
+    - [src]="imageUrl" binds to the src property of an <img> element
+    - [href]="url" binds to the href property of an <a> element
+    - [disabled]="isDisabled" binds to the disabled property of a button
+    - [textContent]="text" binds to the text content of an element
+    
+    Under the hood:
+    - Angular sets the HTML element's property (not the attribute)
+    - Equivalent JavaScript: img.src = imageUrl;
+    
+    Key difference from attribute binding:
+    - Property binding uses [property] and sets element properties
+    - Attribute binding uses [attr.attribute] for non-property attributes
+
+4. Event Binding (event)
+    Event binding sends information from template → component. It listens to user events and triggers component methods.
+    
+    Syntax: (event)="method()"
+    
+    Common events:
+    - (click) - when element is clicked
+    - (input) - when input value changes
+    - (change) - when element value changes (inputs, selects)
+    - (keyup) - when key is released
+    - (keydown) - when key is pressed
+    - (mouseover) - when mouse hovers over element
+    - (mouseout) - when mouse leaves element
+    - (submit) - when form is submitted
+    - (focus) - when element receives focus
+    - (blur) - when element loses focus
+    
+    Example:
+    - Component: count = 0; increment() { this.count++; }
+    - Template: <button (click)="increment()">Click Me</button> <p>{{ count }}</p>
+    - When clicked, increment() runs and count increases
+    
+    You can also pass the event object:
+    - Template: <input (input)="onInput($event)">
+    - Component: onInput(event: Event) { const value = (event.target as HTMLInputElement).value; }
+
+5. Two-Way Data Binding [(ngModel)]
+    Two-way binding combines property binding and event binding. Data flows in both directions: Component ⇄ Template
+    
+    When the user types in an input:
+    - The component property updates automatically (event binding)
+    - The template displays the updated value (property binding)
+    
+    Setup required:
+    - Import FormsModule from '@angular/forms'
+    - Add FormsModule to component imports: @Component({ imports: [FormsModule] })
+    
+    Syntax: [(ngModel)]="componentProperty"
+    
+    Example:
+    - Component: username = '';
+    - Template: <input [(ngModel)]="username"> <p>Hello {{ username }}</p>
+    - When user types "Angular", username becomes 'Angular' and UI updates instantly
+    
+    Two-way binding is commonly used for:
+    - Form inputs (text, email, password)
+    - Select dropdowns
+    - Checkboxes and radio buttons
+
+6. Attribute Binding [attr.attribute]
+    Used when an HTML attribute doesn't have a corresponding DOM property. Attribute binding sets HTML attributes (not properties).
+    
+    Syntax: [attr.attributeName]="componentProperty"
+    
+    Common use cases:
+    - [attr.aria-label]="description" - sets accessibility labels
+    - [attr.data-*]="value" - sets custom data attributes
+    - [attr.colspan]="columnCount" - sets table column span
+    - [attr.rowspan]="rowCount" - sets table row span
+    
+    Example:
+    - Component: userId = 101;
+    - Template: <button [attr.data-user-id]="userId">User</button>
+    - Rendered HTML: <button data-user-id="101">User</button>
+    
+    Difference from property binding:
+    - Property binding: [property]="value" sets element properties
+    - Attribute binding: [attr.attribute]="value" sets HTML attributes
+
+7. Class Binding [class.className]
+    Dynamically add or remove CSS classes based on component conditions.
+    
+    Syntax: [class.className]="condition"
+    
+    Example with single class:
+    - Component: isActive = true;
+    - Template: <div [class.active]="isActive">Status</div>
+    - When isActive is true, the 'active' class is added
+    - When isActive is false, the 'active' class is removed
+    
+    Example with multiple classes:
+    - Template: <div [class.active]="isActive" [class.disabled]="isDisabled">Status</div>
+    - Multiple classes can be bound independently
+    
+    Alternative syntax with object:
+    - Template: <div [ngClass]="{'active': isActive, 'disabled': isDisabled}">Status</div>
+    
+    Use class binding to:
+    - Toggle CSS classes based on state
+    - Apply conditional styling
+    - Highlight active elements in navigation
+
+8. Style Binding [style.property]
+    Apply inline styles dynamically to elements.
+    
+    Syntax: [style.property]="value"
+    
+    Basic example:
+    - Component: color = 'blue';
+    - Template: <p [style.color]="color">Angular</p>
+    - Renders: <p style="color: blue;">Angular</p>
+    
+    With units:
+    - Component: width = 300;
+    - Template: <div [style.width.px]="width">Box</div>
+    - Renders: <div style="width: 300px;">Box</div>
+    - The [style.property.unit] syntax allows you to specify CSS units
+    
+    Multiple style properties:
+    - Template: <div [style.color]="textColor" [style.background-color]="bgColor">Styled box</div>
+    - Use multiple [style.*] bindings or use [ngStyle] with an object
+    
+    Use style binding to:
+    - Change colors dynamically
+    - Adjust sizes based on data
+    - Apply responsive inline styles
+
+9. Control Flow with Templates
+    Angular uses modern control flow syntax with @if and @for instead of ngIf and ngFor directives.
+    
+    @if Directive:
+    - Syntax: @if (condition) { content } @else { alternative content }
+    - Example: @if (isLoggedIn) { Welcome back! } @else { Please login }
+    - Use @if when you need conditional rendering
+    - @else is optional for alternative content
+    - More performant than ngIf as it handles DOM creation/destruction efficiently
+    
+    @for Directive:
+    - Syntax: @for (item of items; track trackFn) { content }
+    - Example: @for (user of users; track user) { {{ user }} }
+    - The track function is required for performance optimization
+    - Use @for to render lists of items
+    - More efficient than *ngFor for large lists
+    
+    @switch and @case:
+    - For multi-way branching based on a value
+    - Syntax: @switch (value) { @case (1) { ... } @case (2) { ... } @default { ... } }
+    
+    Control flow benefits in Angular:
+    - Better type checking and IDE support
+    - Improved performance with better change detection
+    - Cleaner, more readable syntax
+    - Native browser support without ngIf/ngFor
+
+10. Combining Different Bindings
+    Real-world examples often combine multiple binding types in a single component.
+    
+    Complete form example:
+    - Component:
+      username = '';
+      isDisabled = false;
+      submit() { alert(this.username); }
+    
+    - Template:
+      <input [(ngModel)]="username" [disabled]="isDisabled">
+      <button (click)="submit()">Submit</button>
+      <p>{{ username }}</p>
+    
+    Bindings used:
+    - [(ngModel)] → Two-way binding (input ⇄ component)
+    - [disabled] → Property binding (component → button)
+    - (click) → Event binding (button → component method)
+    - {{ username }} → Interpolation (component → display)
+    
+    Complex example with conditional styling:
+    - Template:
+      <div 
+        [class.error]="hasError"
+        [style.color]="hasError ? 'red' : 'green'"
+        (click)="toggleError()">
+        {{ message }}
+      </div>
+    
+    All four binding types work together seamlessly in Angular applications.
+
+11. Data Binding Summary
+    Angular provides multiple ways to bind data between components and templates:
+    
+    Binding Type | Syntax | Direction
+    --- | --- | ---
+    Interpolation | {{ value }} | Component → View
+    Property Binding | [property]="value" | Component → View
+    Attribute Binding | [attr.name]="value" | Component → View
+    Class Binding | [class.active]="condition" | Component → View
+    Style Binding | [style.color]="color" | Component → View
+    Event Binding | (click)="method()" | View → Component
+    Two-Way Binding | [(ngModel)]="value" | Component ⇄ View
+    
+    When to use each binding:
+    - Interpolation: Display simple values and expressions
+    - Property Binding: Set element properties from component data
+    - Attribute Binding: Set HTML attributes (especially for accessibility)
+    - Class Binding: Toggle CSS classes based on conditions
+    - Style Binding: Apply inline styles dynamically
+    - Event Binding: Respond to user interactions
+    - Two-Way Binding: Synchronize form inputs with component properties
+    
+    Best practices:
+    - Use interpolation for simple display operations
+    - Prefer two-way binding for form inputs with FormsModule
+    - Use property binding for element properties and component inputs
+    - Use event binding for user interactions and form submissions
+    - Combine bindings to create dynamic, interactive UIs
+    - Keep template logic simple; move complex operations to component methods
+    - Use control flow directives (@if, @for) instead of ngIf, ngFor in Angular
+
+12. Advanced Binding Patterns
+    Beyond basic bindings, Angular supports advanced patterns for complex scenarios.
+    
+    Safe navigation operator (?):
+    - Template: {{ user?.name }} prevents errors if user is null/undefined
+    - Useful when data may not be loaded yet
+    
+    Async pipe (| async):
+    - Automatically unsubscribes from observables in templates
+    - Template: {{ dataStream | async }}
+    - Useful with RxJS observables and promises
+    
+    Custom pipes:
+    - Create reusable transformations: {{ value | customPipe }}
+    - Example: {{ date | customDate:'MM/dd/yyyy' }}
+    
+    Two-way binding with custom events:
+    - Advanced pattern for custom components
+    - Combines @Input and @Output to sync data bidirectionally
+    
+    Event modifiers:
+    - (keyup.enter) triggers only on Enter key
+    - (click.stop) prevents event bubbling
+    - (submit.prevent) prevents default form submission

@@ -1,0 +1,16 @@
+services:
+  node-app:
+    image: node:18
+    container_name: node-v18
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: tail -f /dev/null
+    ports:
+      - 4200:4200
+    networks:
+      - angular-node-network
+
+networks:
+  angular-node-network:
+    driver: bridge

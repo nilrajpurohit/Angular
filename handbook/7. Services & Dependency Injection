@@ -1,0 +1,175 @@
+1. What are Services?
+    Services contain shared business logic that multiple components need to use. They handle API calls, calculations, data management, and other reusable functionality. By using services, you avoid duplicating code across components and keep your application maintainable.
+
+2. @Injectable Decorator
+    The @Injectable decorator marks a class as a service that Angular's dependency injection system can use. It tells Angular that this class can be injected into other classes or components. The providedIn parameter determines where the service is available in the app.
+    
+    Syntax:
+    @Injectable({ providedIn: 'root' })
+    export class MyService {}
+
+3. Creating a Service
+    To create a service, define a class with @Injectable decorator and add your business logic as methods. Export the class so other components can import and use it. Always follow the naming convention: serviceName.service.ts.
+    
+    Example:
+    import { Injectable } from '@angular/core';
+    
+    @Injectable({ providedIn: 'root' })
+    export class AuthService {
+      login(username: string) {
+        // login logic here
+      }
+    }
+
+4. Dependency Injection (DI)
+    Dependency injection is a design pattern where Angular automatically provides (injects) services when a component needs them. Instead of manually creating instances with 'new', you declare the dependency in the constructor and Angular handles it. This makes code loosely coupled, easier to test, and more reusable.
+    
+    Benefits: Loose coupling, easy unit testing, reusable services, automatic lifecycle management
+
+5. Constructor Injection
+    Inject a service by declaring it as a private parameter in the constructor. Angular automatically recognizes the type and provides an instance of that service. Use the 'private' keyword to make it a class property automatically.
+    
+    Example:
+    @Component({ ... })
+    export class LoginComponent {
+      constructor(private authService: AuthService) {}
+      
+      login() {
+        this.authService.login('user@example.com');
+      }
+    }
+
+6. providedIn: 'root'
+    When you use providedIn: 'root', the service becomes a singleton (one instance only) across the entire application. All components share the same instance, making it perfect for global state management. This is the recommended approach in modern Angular applications.
+    
+    Example:
+    @Injectable({ providedIn: 'root' })
+    export class UserService {}
+    
+    Use this for: shared data, API configuration, user authentication state
+
+7. HTTP Service
+    Use Angular's HttpClient service to make API requests from your service. Import HttpClient and inject it in your service constructor. All HTTP calls (GET, POST, PUT, DELETE) go through this service.
+    
+    Example:
+    import { HttpClient } from '@angular/common/http';
+    
+    @Injectable({ providedIn: 'root' })
+    export class UserService {
+      constructor(private http: HttpClient) {}
+      
+      getUsers() {
+        return this.http.get('/api/users');
+      }
+    }
+
+8. Observable Services
+    Services typically return Observables from HTTP calls instead of direct data. Observables allow components to subscribe and react when data arrives. This enables reactive programming patterns and better error handling.
+    
+    Example:
+    getUsers(): Observable<User[]> {
+      return this.http.get<User[]>('/api/users');
+    }
+    
+    Usage in component:
+    this.userService.getUsers().subscribe(users => {
+      this.users = users;
+    });
+
+9. Service Methods
+    Define methods in your service to encapsulate business logic. Methods can perform calculations, data transformations, API calls, or other operations. Keep methods focused on one responsibility (single responsibility principle).
+    
+    Example:
+    @Injectable({ providedIn: 'root' })
+    export class CalculatorService {
+      add(a: number, b: number): number {
+        return a + b;
+      }
+      
+      multiply(a: number, b: number): number {
+        return a * b;
+      }
+    }
+
+10. Injecting Multiple Services
+    A component or service can depend on multiple services. List each dependency as a separate private parameter in the constructor. Angular will inject all of them automatically for you.
+    
+    Example:
+    constructor(
+      private userService: UserService,
+      private authService: AuthService,
+      private http: HttpClient
+    ) {}
+
+11. Module-level Providers
+    You can provide a service only at the module level using the providers array. This creates a new instance for that module and its children, rather than making it a global singleton. Useful when you want module-specific instances.
+    
+    Example:
+    @NgModule({
+      providers: [FeatureService]
+    })
+    export class FeatureModule {}
+
+12. Multi-instance Services
+    Sometimes you want a new instance of a service for each component. Add the service to the component's providers array instead of using providedIn: 'root'. Each component gets its own isolated instance.
+    
+    Example:
+    @Component({
+      providers: [CounterService]  // new instance per component
+    })
+    export class CounterComponent {}
+
+13. Service Communication
+    Use services with Subjects/BehaviorSubjects to share data between unrelated components. Components subscribe to the observable stream and get notified of data changes. This is the Angular way to communicate without tight coupling.
+    
+    Example:
+    @Injectable({ providedIn: 'root' })
+    export class DataService {
+      private data = new BehaviorSubject<string>('');
+      data$ = this.data.asObservable();
+      
+      setData(value: string) {
+        this.data.next(value);
+      }
+    }
+
+14. Logging Service
+    A logging service centralizes all console output for debugging. This allows you to control log levels, format messages consistently, and easily switch logging implementations. Much better than scattered console.log() calls.
+    
+    Example:
+    @Injectable({ providedIn: 'root' })
+    export class LogService {
+      log(message: string) {
+        console.log('[LOG]', message);
+      }
+      
+      error(message: string) {
+        console.error('[ERROR]', message);
+      }
+    }
+
+15. Service with Properties
+    Services can hold application state in class properties. Other components can access and modify this state through the service, providing a centralized place for data management. Changes to service state are immediately available to all subscribers.
+    
+    Example:
+    @Injectable({ providedIn: 'root' })
+    export class UserService {
+      currentUser: User | null = null;
+      
+      setUser(user: User) {
+        this.currentUser = user;
+      }
+    }
+
+16. Summary
+    Services are the backbone of Angular applications:
+    - Use @Injectable decorator to make a service
+    - Inject via constructor for automatic dependency resolution
+    - providedIn: 'root' makes it a singleton across the app
+    - Return observables for reactive data handling
+    - Services share state and logic between components
+    - Use HttpClient in services for API calls
+    - Dependency injection makes testing easy and code loosely coupled
+    - Services prevent code duplication and improve maintainability
+    
+    Best Practice: Separate business logic from component UI logic

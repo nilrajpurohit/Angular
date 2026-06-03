@@ -1,0 +1,180 @@
+1. What are Query Parameters?
+    Query parameters are optional key-value pairs appended to the URL after a ? symbol. They don't define the route structure but provide additional filtering, sorting, or configuration information. Query parameters are preserved when navigating and can be accessed in components, making them perfect for search filters, pagination, and sorting options that users might want to bookmark or share.
+
+2. Passing Query Parameters
+    Add query parameters to navigation using the queryParams property in navigate() or routerLink. Query parameters appear in the URL like /products?category=electronics&sort=price. They're useful for preserving user preferences and enabling users to share filtered views with others.
+    
+    Example:
+    this.router.navigate(['/products'], {
+      queryParams: { category: 'electronics', sort: 'price' }
+    });
+    
+    URL: /products?category=electronics&sort=price
+
+3. Receiving Query Parameters
+    In a component, inject ActivatedRoute and subscribe to queryParams observable to receive query parameters. The queryParams object contains all parameters as key-value pairs. Always subscribe because parameters can change without the component being destroyed.
+    
+    Example:
+    constructor(private route: ActivatedRoute) {
+      this.route.queryParams.subscribe(params => {
+        this.category = params['category'];
+        this.sortBy = params['sort'];
+      });
+    }
+
+4. Query Parameter Manipulation
+    Use queryParamsHandling to control how existing query parameters are handled during navigation. Options include: 'merge' (keep existing), 'preserve' (keep all), or omit (default - drop existing). This prevents losing filters when navigating between routes.
+    
+    Example:
+    // Keep existing query params and add new ones
+    this.router.navigate(['/products/details'], {
+      queryParams: { viewType: 'grid' },
+      queryParamsHandling: 'merge'
+    });
+
+5. What are Fragments?
+    Fragments are hash identifiers that appear after # in a URL (e.g., /docs#section-2). They scroll the page to a specific element with matching id attribute. Fragments are typically used for in-page navigation, documentation with sections, and jumping to specific parts of long pages.
+
+6. Passing Fragments
+    Add fragments to routes using the fragment property in navigate() or routerLink. The fragment tells the browser to scroll to an element with a matching id attribute. This creates smooth in-page navigation without full page reloads.
+    
+    Example:
+    this.router.navigate(['/docs'], { fragment: 'introduction' });
+    
+    URL: /docs#introduction
+    
+    <h2 id="introduction">Introduction</h2>
+
+7. Accessing Fragments in Components
+    Use ActivatedRoute.fragment to access the current fragment. The fragment property is an observable that emits when the fragment changes. Components can react to fragment changes to highlight relevant sections or track which part users are viewing.
+    
+    Example:
+    constructor(private route: ActivatedRoute) {
+      this.route.fragment.subscribe(fragment => {
+        console.log('Current section:', fragment);
+        // Scroll to element with id matching fragment
+      });
+    }
+
+8. Fragment with routerLink
+    Use [fragment] binding in routerLink to navigate to fragments directly in templates. This enables click-to-scroll functionality, useful for table of contents, navigation menus, and anchor links.
+    
+    Example:
+    <a routerLink="/docs" [fragment]="'getting-started'">Getting Started</a>
+    <a routerLink="/docs" fragment="faq">FAQ</a>
+    
+    URL becomes: /docs#getting-started
+
+9. Preserving Query Parameters with Fragments
+    When navigating with both query parameters and fragments, both are preserved in the URL. Use queryParamsHandling: 'merge' to keep existing query parameters while changing the fragment. This maintains filtered views while scrolling to new sections.
+    
+    Example:
+    this.router.navigate(['/products'], {
+      fragment: 'reviews',
+      queryParams: { page: 2 },
+      queryParamsHandling: 'merge'
+    });
+    
+    URL: /products?page=2#reviews
+
+10. What are Navigation Extras?
+    Navigation extras are options object properties that configure router behavior during navigation. Besides queryParams and fragment, they include queryParamsHandling, state, replaceUrl, and skipLocationChange. Navigation extras give you fine-grained control over how the router behaves.
+
+11. State in Navigation
+    Pass arbitrary data to the next route using the state property. Unlike query parameters (visible in URL), state is preserved in memory and passed to the routed component. State is useful for passing complex objects, sensitive data, or temporary values between routes.
+    
+    Example:
+    this.router.navigate(['/order-confirmation'], {
+      state: { orderId: 123, total: 49.99 }
+    });
+    
+    Access in component:
+    constructor(private router: Router) {
+      const navigation = this.router.getCurrentNavigation();
+      const state = navigation?.extras.state;
+      this.orderId = state?.orderId;
+    }
+
+12. replaceUrl Navigation Extra
+    By default, navigation adds to browser history. Set replaceUrl: true to replace the current history entry instead of adding a new one. This prevents users from navigating back to temporary routes like login pages or loading screens.
+    
+    Example:
+    this.router.navigate(['/dashboard'], { replaceUrl: true });
+    // Browser back button won't go to /login
+
+13. skipLocationChange Navigation Extra
+    Set skipLocationChange: true to navigate components without changing the URL. The URL stays the same while the component updates. This is rarely used but useful when you want to update view without exposing URL changes to users.
+    
+    Example:
+    this.router.navigate(['/preview'], { skipLocationChange: true });
+    // URL remains the same but component changes
+
+14. Combining Multiple Navigation Extras
+    Use multiple navigation extras together to create sophisticated navigation behavior. For example, combine queryParams, fragment, state, and replaceUrl to handle complex workflows like multi-step forms or auth flows.
+    
+    Example:
+    this.router.navigate(['/checkout'], {
+      queryParams: { cartId: 123 },
+      fragment: 'payment',
+      state: { items: this.cartItems },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+
+15. Query Parameters and Fragment in routerLink
+    Use [queryParams], [queryParamsHandling], and [fragment] bindings in routerLink for template-based navigation with multiple extras. This keeps template navigation clean and declarative without needing TypeScript code.
+    
+    Example:
+    <a [routerLink]="['/products']"
+       [queryParams]="{ category: 'electronics', page: 1 }"
+       [fragment]="'top'"
+       queryParamsHandling="merge">
+      Electronics
+    </a>
+
+16. Dynamic Query Parameters from Form
+    Bind query parameters to form values to create dynamic, filterable lists. As users change filters, update query parameters, which updates the URL and the displayed data. This pattern enables shareable filter states and browser history navigation.
+    
+    Example:
+    search() {
+      this.router.navigate(['/users'], {
+        queryParams: {
+          name: this.searchTerm,
+          role: this.selectedRole,
+          page: 1
+        }
+      });
+    }
+    
+    URL: /users?name=john&role=admin&page=1
+
+17. Query Parameters & Fragments Reference
+    Feature | Purpose | Example
+    --- | --- | ---
+    Query Parameters | Filters/options in URL | /products?sort=price&page=2
+    queryParams | Pass query params | { queryParams: { sort: 'price' } }
+    Fragment | Jump to page section | /docs#introduction
+    fragment | Set fragment | { fragment: 'intro' }
+    queryParamsHandling | Preserve existing params | 'merge' &#124; 'preserve' &#124; undefined
+    state | Pass data not in URL | { state: { data: value } }
+    replaceUrl | Replace history entry | { replaceUrl: true }
+    skipLocationChange | Hide URL change | { skipLocationChange: true }
+    [queryParams] | Template binding | [queryParams]="{ key: value }"
+    [fragment] | Template fragment | [fragment]="'section'"
+
+18. Summary
+    Query parameters, fragments, and navigation extras enable sophisticated routing:
+    - Query parameters (?key=value) filter and configure views
+    - Subscribe to queryParams in ActivatedRoute to receive filters
+    - Fragments (#section) enable in-page navigation and scrolling
+    - Use fragment property to access current section in components
+    - queryParamsHandling: 'merge' preserves existing parameters
+    - state property passes complex data without exposing in URL
+    - replaceUrl: true replaces history entry (useful for login flows)
+    - skipLocationChange: true hides URL updates (rarely needed)
+    - Combine multiple extras for sophisticated navigation workflows
+    - Template bindings ([queryParams], [fragment]) for declarative navigation
+    - Dynamic parameters from forms create shareable, filterable views
+    - Always use queryParamsHandling when adding to existing parameters
+    
+    Best Practice: Use query parameters for shareable filters, state for temporary data, fragments for in-page navigation

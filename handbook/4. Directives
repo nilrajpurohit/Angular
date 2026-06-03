@@ -1,0 +1,142 @@
+1. What are Directives?
+    Directives manipulate DOM. They add behavior, change structure, or modify appearance.
+    
+    Three types:
+    - Component Directives: Components with templates
+    - Structural Directives: Add/remove DOM elements (@if, @for, @switch)
+    - Attribute Directives: Change appearance/behavior (ngClass, ngStyle, ngModel)
+
+2. Structural Directives - @if
+    Conditional rendering. Shows/hides content based on condition.
+    
+    Syntax: @if (condition) { content } @else { alternative }
+    
+    Example:
+    @if (isLoggedIn) {
+      <p>Welcome {{ username }}</p>
+    } @else {
+      <p>Please login</p>
+    }
+
+3. Structural Directives - @for
+    Loops through collections. Renders content for each item.
+    
+    Syntax: @for (item of items; track trackId) { content }
+    
+    Example:
+    @for (user of users; track user.id) {
+      <h3>{{ user.name }}</h3>
+    }
+    
+    Note: track parameter is required for performance.
+
+4. Structural Directives - @switch
+    Multi-way branching based on value.
+    
+    Syntax: @switch (value) { @case (option) { ... } @default { ... } }
+    
+    Example:
+    @switch (role) {
+      @case ('admin') {
+        <p>Admin Panel</p>
+      }
+      @case ('user') {
+        <p>User Area</p>
+      }
+      @default {
+        <p>Guest</p>
+      }
+    }
+
+5. Older Syntax (*ngIf, *ngFor)
+    Still works but avoid in new projects. Use @if, @for instead.
+    
+    Old: <div *ngIf="isVisible">Show</div>
+    New: @if (isVisible) { <div>Show</div> }
+    
+    Old: <li *ngFor="let item of items">{{ item }}</li>
+    New: @for (item of items; track item) { <li>{{ item }}</li> }
+
+6. Attribute Directive - ngClass
+    Adds/removes CSS classes dynamically.
+    
+    Syntax: [ngClass]="{ className: condition }"
+    
+    Example:
+    <div [ngClass]="{'active': isActive, 'disabled': isDisabled}">
+      Content
+    </div>
+
+7. Attribute Directive - ngStyle
+    Applies inline styles dynamically.
+    
+    Syntax: [ngStyle]="{ property: value }"
+    
+    Example:
+    <div [ngStyle]="{'color': textColor, 'font-size.px': fontSize}">
+      Styled text
+    </div>
+
+8. Attribute Directive - ngModel
+    Two-way data binding for form elements.
+    
+    Syntax: [(ngModel)]="property"
+    
+    Example:
+    <input [(ngModel)]="username">
+    <p>Hello {{ username }}</p>
+    
+    Requires: import FormsModule
+
+9. Custom Directives - Basic
+    Create reusable directives with @Directive.
+    
+    Example:
+    import { Directive, ElementRef } from '@angular/core';
+    
+    @Directive({
+      selector: '[appHighlight]',
+      standalone: true
+    })
+    export class HighlightDirective {
+      constructor(el: ElementRef) {
+        el.nativeElement.style.backgroundColor = 'yellow';
+      }
+    }
+    
+    Usage: <p appHighlight>Highlighted</p>
+
+10. Custom Directives - With Input
+    Pass data to directive using @Input.
+    
+    Example:
+    @Directive({
+      selector: '[appColor]'
+    })
+    export class ColorDirective {
+      @Input() set appColor(color: string) {
+        this.el.nativeElement.style.color = color;
+      }
+      constructor(private el: ElementRef) {}
+    }
+    
+    Usage: <p appColor="blue">Blue text</p>
+
+11. @HostListener and @HostBinding
+    Listen to events and bind properties to host element.
+    
+    Example:
+    @HostListener('click')
+    onClick() { console.log('Clicked'); }
+    
+    @HostBinding('style.cursor') cursor = 'pointer';
+
+12. Summary - Common Directives
+    Directive | Purpose | Example
+    --- | --- | ---
+    @if | Conditional | @if (condition) { content }
+    @for | Loop | @for (item of items; track item) { }
+    [ngClass] | Classes | [ngClass]="{ active: isActive }"
+    [ngStyle] | Styles | [ngStyle]="{ color: textColor }"
+    [(ngModel)] | Two-way binding | [(ngModel)]="property"
+

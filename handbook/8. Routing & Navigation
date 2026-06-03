@@ -1,0 +1,206 @@
+1. What is Routing?
+    Routing enables navigation between different components in a single-page application (SPA) without reloading the page. Angular's Router module manages URLs and displays different components based on the current route. This creates a seamless multi-page experience in an SPA while keeping all data in memory.
+
+2. Router Configuration
+    Set up routing by defining routes and providing them to the application. Routes map URL paths to components that should be displayed. You configure routes in a separate file (app.routes.ts) and pass them to the router provider during bootstrap.
+    
+    Syntax:
+    import { provideRouter } from '@angular/router';
+    
+    bootstrapApplication(AppComponent, {
+      providers: [provideRouter(routes)]
+    });
+
+3. Routes Array
+    Define an array of route objects that map paths to components. Each route has a path and a component. The path is what appears in the URL, and the component is what Angular displays when that path is active.
+    
+    Example:
+    export const routes: Routes = [
+      { path: '', component: HomeComponent },
+      { path: 'about', component: AboutComponent },
+      { path: 'contact', component: ContactComponent }
+    ];
+
+4. Router Outlet
+    The <router-outlet> directive tells Angular where to render the component for the active route. It acts as a placeholder that gets replaced with the routed component. Every SPA needs at least one router outlet in the main template, typically in AppComponent.
+    
+    Example:
+    <nav>
+      <a routerLink="/">Home</a>
+      <a routerLink="/about">About</a>
+    </nav>
+    <router-outlet></router-outlet>
+
+5. RouterLink Directive
+    Use routerLink on anchor tags to enable navigation without page reload. RouterLink automatically updates the URL and triggers route change. It's the preferred way to create internal navigation links in Angular applications.
+    
+    Example:
+    <a routerLink="/home">Home</a>
+    <a routerLink="/user/123">User Profile</a>
+    <a [routerLink]="['/product', productId]">View Product</a>
+
+6. Navigating Programmatically
+    Use Router.navigate() or Router.navigateByUrl() to navigate from within TypeScript code. Router.navigate() takes a route path as an array, while navigateByUrl() takes a full URL string. Use navigate() when you need dynamic parameters, and navigateByUrl() for complete URLs.
+    
+    Example:
+    constructor(private router: Router) {}
+    
+    goToHome() {
+      this.router.navigate(['/home']);
+    }
+    
+    goToProduct(id: number) {
+      this.router.navigate(['/product', id]);
+    }
+
+7. Route Parameters
+    Define dynamic segments in routes using colons, like :id or :name. These parameters are extracted from the URL and passed to the component. Use ActivatedRoute to access these parameters in your component.
+    
+    Example:
+    Routes:
+    { path: 'user/:id', component: UserComponent }
+    
+    Access in component:
+    constructor(private route: ActivatedRoute) {
+      this.route.params.subscribe(params => {
+        this.userId = params['id'];
+      });
+    }
+
+8. Query Parameters
+    Query parameters appear after a ? in the URL (e.g., ?sort=name&order=desc). They're optional and don't define the route structure. Use query parameters for filtering, pagination, and optional settings that don't change which component displays.
+    
+    Example:
+    Navigate: this.router.navigate(['/products'], { queryParams: { sort: 'price', order: 'asc' } });
+    
+    Access: this.route.queryParams.subscribe(params => {
+      this.sortBy = params['sort'];
+      this.order = params['order'];
+    });
+
+9. RouterLinkActive Directive
+    Use routerLinkActive to add a CSS class to a link when its route is active. This is commonly used to highlight the current page in navigation menus. The class persists as long as that route remains active, giving users visual feedback about where they are.
+    
+    Example:
+    <a routerLink="/home" routerLinkActive="active">Home</a>
+    <a routerLink="/about" routerLinkActive="active">About</a>
+    
+    CSS:
+    .active { color: blue; font-weight: bold; }
+
+10. Wildcard Routes
+    The wildcard path ** matches any route that doesn't match previous routes. It's typically used for 404 Not Found pages. Always place the wildcard route last in your routes array since Angular matches routes in order.
+    
+    Example:
+    export const routes: Routes = [
+      { path: 'home', component: HomeComponent },
+      { path: 'about', component: AboutComponent },
+      { path: '**', component: NotFoundComponent }
+    ];
+
+11. Lazy Loading Modules/Components
+    Lazy loading delays loading a route's component until the user navigates to it. This improves initial app load time by splitting code into smaller chunks. Use loadComponent or loadChildren for lazy loading in route configuration.
+    
+    Example:
+    { path: 'admin', loadComponent: () => import('./admin/admin.component').then(m => m.AdminComponent) }
+    
+    When user goes to /admin, Angular downloads and loads AdminComponent only then.
+
+12. Route Guards - CanActivate
+    Route guards prevent navigation to certain routes based on conditions (like checking if user is authenticated). CanActivate runs before the component loads. If the guard returns false, navigation is blocked; if true, it proceeds.
+    
+    Example:
+    @Injectable({ providedIn: 'root' })
+    export class AuthGuard implements CanActivateFn {
+      constructor(private auth: AuthService, private router: Router) {}
+      
+      canActivate(): boolean {
+        if (this.auth.isLoggedIn()) {
+          return true;
+        }
+        this.router.navigate(['/login']);
+        return false;
+      }
+    }
+    
+    Usage:
+    { path: 'admin', component: AdminComponent, canActivate: [AuthGuard] }
+
+13. Route Guards - CanDeactivate
+    CanDeactivate guards prevent navigation away from a component if unsaved changes exist. It runs when user tries to leave the route. Use this to warn users about losing data before they navigate away.
+    
+    Example:
+    { path: 'edit/:id', component: EditComponent, canDeactivate: [UnsavedChangesGuard] }
+    
+    This guard can check if the component has unsaved changes and prompt the user.
+
+14. Nested Routes (Child Routes)
+    Organize related routes hierarchically with parent and child routes. Child routes inherit the parent's path. Use a second <router-outlet> in the parent component to display child route components.
+    
+    Example:
+    { 
+      path: 'admin',
+      component: AdminLayout,
+      children: [
+        { path: 'users', component: UsersComponent },
+        { path: 'settings', component: SettingsComponent }
+      ]
+    }
+    
+    URLs: /admin/users, /admin/settings
+
+15. Route Redirects
+    Redirects automatically navigate from one route to another. Use redirectTo when you want old URLs to go to new locations or to set a default route. Specify pathMatch: 'full' to match the entire URL, or 'prefix' to match the beginning.
+    
+    Example:
+    export const routes: Routes = [
+      { path: '', redirectTo: '/home', pathMatch: 'full' },
+      { path: 'home', component: HomeComponent },
+      { path: '**', redirectTo: '/not-found' }
+    ];
+
+16. ActivatedRoute Service
+    Inject ActivatedRoute to access information about the current route from within a component. It provides access to route parameters, query parameters, data, and the full route snapshot. Use it when you need route-specific information in your component logic.
+    
+    Example:
+    constructor(private route: ActivatedRoute) {
+      // Get route params
+      this.route.params.subscribe(params => {
+        this.id = params['id'];
+      });
+      
+      // Get query params
+      this.route.queryParams.subscribe(qp => {
+        this.filter = qp['filter'];
+      });
+    }
+
+17. Navigation Summary & Reference
+    Feature | Purpose | Example
+    --- | --- | ---
+    routerLink | Navigate in templates | <a routerLink="/home">Home</a>
+    routerLinkActive | Highlight active link | <a routerLinkActive="active">Home</a>
+    navigate() | Navigate in code | this.router.navigate(['/home'])
+    Route params | URL segments | /user/123 → params['id'] = 123
+    Query params | Optional filters | /products?sort=price
+    CanActivate | Protect routes | Require authentication
+    CanDeactivate | Prevent leaving | Warn unsaved changes
+    Lazy loading | Load on demand | loadComponent: () => import(...)
+    Nested routes | Child routes | Admin with Users/Settings children
+
+18. Summary
+    Routing creates navigation in SPAs:
+    - Define routes in routes array mapping paths to components
+    - Use <router-outlet> to display routed components
+    - Use routerLink for navigation in templates
+    - Use Router.navigate() for programmatic navigation
+    - Route parameters capture dynamic URL segments (:id)
+    - Query parameters add optional filters (?sort=price)
+    - Lazy load components for better performance
+    - Use route guards to protect routes (CanActivate, CanDeactivate)
+    - Nested routes organize related components
+    - Redirects send old URLs to new locations
+    - Always place wildcard route last
+    - Use ActivatedRoute to access route information in components
+    
+    Best Practice: Use route guards for security and lazy loading for performance

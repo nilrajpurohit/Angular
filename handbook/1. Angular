@@ -1,0 +1,65 @@
+1. What is Angular?
+    - Angular is a full-featured single-page application (SPA) framework built and maintained by Google. It is designed for building large, maintainable web applications with a strong structure and clear conventions.
+
+    Key points:
+    - Uses TypeScript as its primary language.
+    - Follows a component-based architecture.
+    - Enforces an opinionated project structure, which helps teams maintain consistent code.
+    - Originally released as AngularJS in 2010 and completely rewritten as Angular 2+ in 2016.
+    - Current major releases are Angular 17/18, with standalone components and Signals as first-class features.
+
+2. Why Angular?
+    Angular is often chosen for enterprise applications and large teams because of the following benefits:
+    - Opinionated structure: leads to consistent codebases and easier collaboration.
+    - TypeScript-first: improves type safety, IDE support, and reduces runtime bugs.
+    - Built-in dependency injection: makes services testable and promotes loose coupling.
+    - Angular CLI: provides scaffolding, building, and testing tools in one unified workflow.
+    - RxJS integration: enables a powerful reactive programming model.
+    - Enterprise adoption: offers a large ecosystem and long-term support releases.
+
+3. Angular Architecture
+    Angular applications are made from a few core concepts that work together:
+    - AppModule or standalone bootstrap application: the root of the app. It starts the application and registers components, directives, pipes, and services.
+    - Components: reusable UI units made of a template, a TypeScript class, and optional styles. The template defines the HTML and data bindings, the class holds the application logic, and the styles control presentation.
+    - Services: classes for shared logic, data access, or application state. They are provided to components through dependency injection.
+    - Router: handles navigation inside the application by mapping URL paths to components, so the app behaves like a single-page app.
+    - Directives and Pipes: directives change element behavior or appearance, while pipes format or transform values before they are displayed.
+
+    Key building blocks:
+    - Component: the main UI unit with a template, styles, and logic.
+    - Module: a collection of related components, directives, pipes, and services.
+    - Service: reusable logic or data access code that is injected where needed.
+    - Directive: custom behavior attached to HTML elements.
+    - Pipe: transforms values for display in templates.
+    - Router: maps URLs to components for navigation.
+    - Injector: the hierarchical dependency-injection system that creates and provides services.
+
+4. Installation & Setup
+    This section covers the steps needed to install the tools and create a new Angular project.
+    - Install Node.js (v18+ recommended): Angular uses Node.js and npm to build and run the application.
+    - Verify Node and npm versions with `node -v` and `npm -v`.
+    - Install the Angular CLI globally using `npm install -g @angular/cli`. The CLI provides commands to generate projects and components, run a development server, and build the app.
+    - Verify the CLI installation with `ng version`.
+    - Create a new Angular project with `ng new my-app`. The CLI will ask for project settings such as stylesheet format (CSS/SCSS/SASS) and whether to enable server-side rendering (SSR).
+    - Navigate into the generated project folder with `cd my-app`.
+    - Start the development server with `ng serve --open`. This launches a local server and opens the app in a browser at `http://localhost:4200`.
+    - The development server watches for file changes, so edits in the project automatically reload the app.
+
+5. Recommended Project Structure
+    A recommended Angular project structure keeps application code organized by responsibility and reusability.
+    - `src/app/core/`: contains singleton services, route guards, HTTP interceptors, and other application-wide providers. These are typically provided in root and used across the app.
+    - `src/app/shared/`: contains reusable components, pipes, directives, and shared utilities. Shared code is imported by feature modules when needed.
+    - `src/app/features/`: holds feature-specific modules or standalone feature folders. Each feature folder contains the components, templates, and styles related to a particular part of the app, such as `home/`.
+    - `src/app/app.component.ts`: root component for the application shell.
+    - `src/app/app.config.ts`: in standalone apps, this file can configure providers like `provideRouter` and `provideHttpClient`.
+    - `src/app/app.routes.ts`: defines router routes and route configuration.
+    - `src/assets/`: static assets such as images, icons, and other files.
+    - `src/environments/`: environment-specific settings for development and production.
+    - `src/index.html`: entry HTML file loaded by the browser.
+    - `src/main.ts`: application bootstrap file.
+    - `src/styles.scss`: global styles for the app.
+    - `angular.json`: Angular CLI workspace configuration.
+    - `tsconfig.json`: TypeScript compiler options.
+    - `package.json`: npm dependencies and scripts.
+
+

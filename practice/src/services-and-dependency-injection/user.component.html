@@ -1,0 +1,9 @@
+<h2>Users</h2>
+<input type="text" [(ngModel)]="newUserName" placeholder="Enter user name">
+<button (click)="addUser()">Add User</button>
+<button (click)="getUsersFromApi()">Get Users from API</button>
+<ul>
+  @for(user of users; track user.id) {
+      <li>{{ user.name }}</li>
+  }
+</ul>

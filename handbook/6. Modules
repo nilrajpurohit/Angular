@@ -1,0 +1,164 @@
+1. What are Modules?
+    Modules organize components, services, and pipes into cohesive feature units. NgModule is a decorator that groups declarations and dependencies.
+    
+    Note: Angular 14+ uses standalone components. Modules still used in existing projects.
+
+2. NgModule Decorator
+    Defines metadata for a module.
+    
+    Syntax:
+    @NgModule({
+      declarations: [],
+      imports: [],
+      providers: [],
+      bootstrap: []
+    })
+
+3. Declarations
+    Declare components, directives, and pipes belonging to this module.
+    
+    Example:
+    @NgModule({
+      declarations: [AppComponent, HomeComponent, MyDirective]
+    })
+    export class AppModule {}
+
+4. Imports
+    Import other modules and their exported components/services.
+    
+    Example:
+    @NgModule({
+      imports: [BrowserModule, FormsModule, HttpClientModule]
+    })
+    export class AppModule {}
+
+5. Providers
+    Register services for dependency injection.
+    
+    Example:
+    @NgModule({
+      providers: [UserService, AuthService]
+    })
+    export class AppModule {}
+
+6. Bootstrap
+    Specify root component to bootstrap when application starts.
+    
+    Example:
+    @NgModule({
+      bootstrap: [AppComponent]
+    })
+    export class AppModule {}
+
+7. Creating a Module
+    Define module with @NgModule decorator and export it.
+    
+    Example:
+    import { NgModule } from '@angular/core';
+    import { CommonModule } from '@angular/common';
+    
+    @NgModule({
+      declarations: [HomeComponent],
+      imports: [CommonModule],
+      exports: [HomeComponent]
+    })
+    export class HomeModule {}
+
+8. Exporting Components
+    Use exports array to make components available to other modules.
+    
+    Example:
+    @NgModule({
+      declarations: [HeaderComponent],
+      exports: [HeaderComponent]
+    })
+    export class SharedModule {}
+
+9. Feature Modules
+    Separate feature-specific components into their own modules.
+    
+    Example:
+    // dashboard.module.ts
+    @NgModule({
+      declarations: [DashboardComponent, WidgetComponent],
+      imports: [CommonModule]
+    })
+    export class DashboardModule {}
+
+10. Root Module (AppModule)
+    Main module that bootstraps the application.
+    
+    Example:
+    @NgModule({
+      declarations: [AppComponent],
+      imports: [BrowserModule, AppRoutingModule],
+      bootstrap: [AppComponent]
+    })
+    export class AppModule {}
+
+11. Standalone Components (Angular 14+)
+    Components with standalone: true don't need modules.
+    
+    Example:
+    @Component({
+      selector: 'app-home',
+      standalone: true,
+      imports: [CommonModule]
+    })
+    export class HomeComponent {}
+
+12. Standalone Bootstrap
+    Bootstrap standalone component without AppModule.
+    
+    Example:
+    // main.ts
+    import { bootstrapApplication } from '@angular/platform-browser';
+    import { provideRouter } from '@angular/router';
+    import { AppComponent } from './app/app.component';
+    import { routes } from './app/app.routes';
+    
+    bootstrapApplication(AppComponent, {
+      providers: [provideRouter(routes)]
+    });
+
+13. Lazy Loading Modules
+    Load feature modules only when needed using routes.
+    
+    Example:
+    // app.routes.ts
+    export const routes = [
+      { path: '', component: HomeComponent },
+      { path: 'dashboard', loadComponent: () => import('./dashboard.component').then(m => m.DashboardComponent) }
+    ];
+
+14. Shared Modules
+    Centralize common components, directives, pipes for reuse.
+    
+    Example:
+    @NgModule({
+      declarations: [HeaderComponent, FooterComponent],
+      exports: [HeaderComponent, FooterComponent],
+      imports: [CommonModule]
+    })
+    export class SharedModule {}
+
+15. Module vs Standalone Comparison
+    Feature | NgModule | Standalone
+    --- | --- | ---
+    Declarations | In declarations array | In imports array
+    Imports | In imports array | In imports array
+    Bootstrap | In AppModule | bootstrapApplication()
+    File | .module.ts | .component.ts
+    Best For | Large apps, legacy | New projects, simplicity
+
+16. Summary
+    Modules organize code:
+    - Declarations: components, directives, pipes
+    - Imports: required modules
+    - Providers: services
+    - Bootstrap: root component
+    - Standalone: modern alternative (no modules needed)
+    - Feature modules: separate concerns
+    - Lazy loading: load on demand
+    
+    Modern Approach: Use standalone components instead of NgModule
