@@ -1,0 +1,216 @@
+1. What are Observables?
+    Observables are lazy, reusable data streams that emit values over time. They represent data that can arrive asynchronously (like API responses, user input, or events) and allow you to transform, filter, and combine that data. Observables are the foundation of reactive programming in Angular and enable powerful, composable data handling without callbacks.
+
+2. RxJS Library
+    RxJS (Reactive Extensions for JavaScript) is the library that provides Observable implementation and operators. Angular uses RxJS extensively for HTTP requests, routing, form changes, and event handling. Import observable classes and operators from 'rxjs' to use reactive patterns in your application.
+    
+    Syntax:
+    import { Observable, of, from } from 'rxjs';
+    import { map, filter, switchMap } from 'rxjs/operators';
+
+3. Creating Observables
+    Create observables using constructor (new Observable), factory functions (of, from), or from promises and events. of() creates observable from values, from() converts arrays/iterables/promises to observables. Each approach fits different data sources.
+    
+    Example:
+    // From values
+    const values$ = of(1, 2, 3, 4);
+    
+    // From array
+    const array$ = from([1, 2, 3]);
+    
+    // From promise
+    const promise$ = from(fetch('/api/users'));
+    
+    // Custom observable
+    const custom$ = new Observable(subscriber => {
+      subscriber.next(1);
+      subscriber.complete();
+    });
+
+4. Subscribing to Observables
+    Subscribe to observables using subscribe() method to receive emitted values. Pass callbacks for next (value received), error (error occurred), and complete (no more values) events. Remember: observables are lazy - nothing happens until you subscribe.
+    
+    Example:
+    const numbers$ = of(1, 2, 3);
+    
+    numbers$.subscribe({
+      next: (value) => console.log('Value:', value),
+      error: (err) => console.error('Error:', err),
+      complete: () => console.log('Done!')
+    });
+
+5. Unsubscribing and Memory Leaks
+    Always unsubscribe from observables to prevent memory leaks. Store subscription in variable and call unsubscribe() in ngOnDestroy or use takeUntil operator. Not unsubscribing leaves active subscriptions consuming memory even after component destroys.
+    
+    Example:
+    subscription: Subscription;
+    
+    ngOnInit() {
+      this.subscription = this.dataService.getData().subscribe(...);
+    }
+    
+    ngOnDestroy() {
+      this.subscription.unsubscribe(); // Must unsubscribe
+    }
+
+6. The map() Operator
+    map() transforms each emitted value using a function. Perfect for data transformation like extracting properties, calculations, or format changes. Returns new observable with transformed values.
+    
+    Example:
+    const numbers$ = of(1, 2, 3, 4);
+    const doubled$ = numbers$.pipe(
+      map(num => num * 2)
+    );
+    doubled$.subscribe(val => console.log(val)); // 2, 4, 6, 8
+
+7. The filter() Operator
+    filter() keeps only values that pass a condition, removing values that don't match. Returns observable with only filtered values. Perfect for showing only relevant data.
+    
+    Example:
+    const numbers$ = of(1, 2, 3, 4, 5);
+    const evens$ = numbers$.pipe(
+      filter(num => num % 2 === 0)
+    );
+    evens$.subscribe(val => console.log(val)); // 2, 4
+
+8. Combining map() and filter()
+    Chain operators using pipe() to transform and filter data in sequence. Operators execute left-to-right, each receiving output from previous. This creates data processing pipelines.
+    
+    Example:
+    const users$ = from(userArray).pipe(
+      filter(user => user.active),
+      map(user => user.name)
+    );
+    users$.subscribe(name => console.log(name)); // Prints active user names
+
+9. The switchMap() Operator
+    switchMap() flattens nested observables by switching to new inner observable when outer emits. Cancels previous inner observable when new one arrives. Perfect for preventing memory leaks with nested observables (like route params triggering API calls).
+    
+    Example:
+    this.userId$.pipe(
+      switchMap(id => this.userService.getUser(id))
+    ).subscribe(user => this.user = user);
+    
+    When userId changes, old API call is cancelled and new one starts.
+
+10. The mergeMap() Operator
+    mergeMap() (alias flatMap) flattens observables like switchMap() but keeps all inner observables running. Useful when you want concurrent requests instead of cancelling previous ones. Returns results as they arrive.
+    
+    Example:
+    const clicks$ = of('user1', 'user2', 'user3');
+    clicks$.pipe(
+      mergeMap(userId => this.http.get(`/api/users/${userId}`))
+    ).subscribe(user => console.log(user)); // All 3 requests run concurrently
+
+11. The combineLatest() Operator
+    combineLatest() combines multiple observables and emits when any source changes, with latest values from all. Waits for all sources to emit at least once. Perfect for forms with multiple inputs updating simultaneously.
+    
+    Example:
+    const firstName$ = new Subject<string>();
+    const lastName$ = new Subject<string>();
+    
+    combineLatest([firstName$, lastName$]).pipe(
+      map(([first, last]) => `${first} ${last}`)
+    ).subscribe(fullName => console.log(fullName));
+
+12. The merge() Operator
+    merge() combines multiple observables into single stream, emitting from any source. Values from different observables are interleaved in order they arrive. Useful for combining events from different sources.
+    
+    Example:
+    const clicks$ = fromEvent(buttonElement, 'click');
+    const hovers$ = fromEvent(buttonElement, 'hover');
+    
+    merge(clicks$, hovers$).subscribe(
+      () => console.log('Button clicked or hovered')
+    );
+
+13. Subjects - Hot Observables
+    Subject is a special observable that acts as both observer and observable. Multiple subscribers share same data stream (hot observable). Useful for broadcasting events to multiple components. Subject emits values only to current subscribers (not historical values).
+    
+    Example:
+    export class NotificationService {
+      private messageSubject = new Subject<string>();
+      message$ = this.messageSubject.asObservable();
+      
+      send(message: string) {
+        this.messageSubject.next(message);
+      }
+    }
+
+14. BehaviorSubject - Remembers Last Value
+    BehaviorSubject requires initial value and emits that value to new subscribers immediately. New subscribers always get last emitted value, useful for shared state (current user, settings). Perfect for storing app state that components can subscribe to.
+    
+    Example:
+    export class UserService {
+      private userSubject = new BehaviorSubject<User | null>(null);
+      user$ = this.userSubject.asObservable();
+      
+      setUser(user: User) {
+        this.userSubject.next(user);
+      }
+    }
+    
+    // New subscriber immediately gets last user value
+
+15. ReplaySubject - Replays Historical Values
+    ReplaySubject replays specified number of previous values to new subscribers. Useful for caching recent data. Configure with buffer size (how many previous values to replay).
+    
+    Example:
+    const messages$ = new ReplaySubject<string>(3); // Remember last 3 messages
+    
+    messages$.next('Message 1');
+    messages$.next('Message 2');
+    
+    messages$.subscribe(msg => console.log(msg)); // Immediately receives 'Message 1' and 'Message 2'
+
+16. Error Handling - catchError Operator
+    catchError() catches errors from observable stream and provides recovery. Handle error, log it, or emit default value. Prevents error from terminating entire stream.
+    
+    Example:
+    getUsers(): Observable<User[]> {
+      return this.http.get<User[]>('/api/users').pipe(
+        catchError(error => {
+          console.error('Failed to load users:', error);
+          return of([]); // Return empty array as fallback
+        })
+      );
+    }
+
+17. Common Operators Reference
+    Operator | Purpose | Example
+    --- | --- | ---
+    map | Transform values | map(x => x * 2)
+    filter | Keep matching values | filter(x => x > 5)
+    switchMap | Switch to new observable | switchMap(id => getUser(id))
+    mergeMap | Flatten all observables | mergeMap(id => getUser(id))
+    combineLatest | Combine latest from each | combineLatest([obs1, obs2])
+    merge | Combine all streams | merge(obs1, obs2)
+    take | Take first N values | take(5)
+    takeUntil | Unsubscribe on signal | takeUntil(destroyed$)
+    catchError | Handle errors | catchError(err => of([]))
+    tap | Side effects (logging) | tap(val => console.log(val))
+    debounceTime | Wait before emitting | debounceTime(300)
+    distinctUntilChanged | Skip duplicate values | distinctUntilChanged()
+
+18. Summary
+    RxJS Observables enable reactive programming:
+    - Observables represent lazy data streams emitting values over time
+    - Import Observable, operators from 'rxjs' and 'rxjs/operators'
+    - Create with of(), from(), or new Observable() constructor
+    - Subscribe to receive values (next), errors, and completion
+    - Always unsubscribe in ngOnDestroy or use takeUntil to prevent memory leaks
+    - pipe() chains operators to transform and filter data
+    - map() transforms values, filter() keeps matching values
+    - switchMap() switches to new observable, cancelling previous
+    - mergeMap() runs all observables concurrently without cancelling
+    - combineLatest() emits latest from all sources when any changes
+    - merge() combines multiple streams into single output
+    - Subject broadcasts to multiple subscribers (hot observable)
+    - BehaviorSubject remembers last value, great for shared state
+    - ReplaySubject replays historical values to new subscribers
+    - catchError() handles errors and provides recovery values
+    - Use tap() for side effects like logging without transforming
+    - Use debounceTime() for search inputs to reduce API calls
+    - Use distinctUntilChanged() to skip duplicate consecutive values
+    
+    Best Practice: Always unsubscribe or use takeUntil to prevent memory leaks in components

@@ -9,6 +9,11 @@ import { NoAuthComponent } from '../routing-and-navigation/no-auth.component';
 import { UserListComponent } from '../routing-and-navigation/userlist.coomponent';
 import { UserDetailComponent } from '../routing-and-navigation/userdetail.component';
 import { AuthGuard } from '../routing-and-navigation/authguard.service';
+import { UsersFragment } from '../query-parameter-fragments/users-fragments.component';
+import { TemplateDriven } from '../forms/template-driven/template-driven.compnent';
+import { ReactiveFormComponent } from '../forms/reactive/reactive.component';
+import { HttpClientComponent } from '../http/http-client.component';
+import { ObservableComponent } from '../observable/observable.component';
 
 export const routes: Routes = [
     {
@@ -58,6 +63,32 @@ export const routes: Routes = [
             }
         ],
     },
+    {
+        path: 'users-fragment',
+        component: UsersFragment,
+        children: [
+            {
+                path: 'user',
+                component: UsersFragment
+            }
+        ]
+    },
+    {
+        path: 'form/template-driven',
+        component: TemplateDriven 
+    },
+    {
+        path: 'form/reactive',
+        component: ReactiveFormComponent
+    },
+    {
+        path: 'http',
+        component: HttpClientComponent
+    },
+    {
+        path: 'observable',
+        component: ObservableComponent
+    },   
     {
         path: '**',
         redirectTo: 'not-found'

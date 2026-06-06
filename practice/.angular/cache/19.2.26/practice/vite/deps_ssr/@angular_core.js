@@ -505,7 +505,8 @@ import {
   ɵɵvalidateAttribute,
   ɵɵviewQuery,
   ɵɵviewQuerySignal
-} from "./chunk-VMFI3MXK.js";
+} from "./chunk-2C6T3RDK.js";
+import "./chunk-KQN76JNR.js";
 import "./chunk-YHCV7DAQ.js";
 export {
   ANIMATION_MODULE_TYPE,

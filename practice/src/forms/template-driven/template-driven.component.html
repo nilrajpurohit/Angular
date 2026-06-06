@@ -1,0 +1,51 @@
+<h2>Template Driven Form:</h2>
+<form action="" (ngSubmit)="saveForm()" #myForm="ngForm">
+    <input type="text" name="firstname" [(ngModel)]="user.firstname" placeholder="firstname" required/>
+    @if(user.firstname.trim() === '') {
+        <span>Firstname is required</span>
+    }
+    <br />
+    
+    <input type="text" name="lastname" [(ngModel)]="user.lastname" placeholder="lastname"required/>
+    @if(user.lastname.trim() === '') {
+        <span>Lastname is required</span>
+    }
+    <br />
+    
+    <input type="text" name="email" [(ngModel)]="user.email" placeholder="email" #emailControl="ngModel" required/>
+    @if(!emailControl.valid && emailControl.touched) {
+        <span>Email is required</span>
+    }
+    <br />
+    
+    <input type="text" name="city" [(ngModel)]="user.address.city" placeholder="city" required/>
+    @if(user.address.city.trim() === '') {
+        <span>City is required</span>
+    }
+    <br />
+    
+    <input type="text" name="state" [(ngModel)]="user.address.state" placeholder="state" required/>
+    @if(user.address.state.trim() === '') {
+        <span>State is required</span>
+    }
+    <br />
+    
+    <input type="text" name="country" [(ngModel)]="user.address.country" placeholder="country" required/>
+    @if(user.address.country.trim() === '') {
+        <span>Country is required</span>
+    }
+    <br />
+    
+    <input type="text" name="zipcode" [(ngModel)]="user.address.zipcode" placeholder="zipcode"required/>
+    @if(user.address.zipcode.trim() === '') {
+        <span>Zipcode is required</span>
+    }
+    <br />
+    <input type="checkbox" [(ngModel)]="user.married" name="married">
+    <label>Married</label>
+    <br />
+    <button type="submit" [disabled]="!myForm.valid">Save</button>
+</form>
+
+<h2>Entered Values:</h2>
+<pre>{{ user | json }}</pre>

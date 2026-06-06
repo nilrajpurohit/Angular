@@ -1,67 +1,73 @@
 {
-  "hash": "5304e2bd",
-  "configHash": "7882d6c5",
+  "hash": "444667f0",
+  "configHash": "dcdc3171",
   "lockfileHash": "3220dfe4",
-  "browserHash": "a2a41047",
+  "browserHash": "68a37f35",
   "optimized": {
     "@angular/common": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
       "file": "@angular_common.js",
-      "fileHash": "0b105b3b",
+      "fileHash": "db5aeb72",
       "needsInterop": false
     },
     "@angular/common/http": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
       "file": "@angular_common_http.js",
-      "fileHash": "2b2229dd",
+      "fileHash": "9cddae22",
       "needsInterop": false
     },
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "6cbe0fb4",
+      "fileHash": "f29815f9",
       "needsInterop": false
     },
     "@angular/forms": {
       "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
       "file": "@angular_forms.js",
-      "fileHash": "405131a0",
+      "fileHash": "ce12cfdf",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "0633d55d",
+      "fileHash": "9ff506c3",
       "needsInterop": false
     },
     "@angular/platform-server": {
       "src": "../../../../../../node_modules/@angular/platform-server/fesm2022/platform-server.mjs",
       "file": "@angular_platform-server.js",
-      "fileHash": "154c1516",
+      "fileHash": "37ba1dab",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "e3acc39a",
+      "fileHash": "9a428189",
       "needsInterop": false
     },
     "@angular/ssr": {
       "src": "../../../../../../node_modules/@angular/ssr/fesm2022/ssr.mjs",
       "file": "@angular_ssr.js",
-      "fileHash": "920f1ed6",
+      "fileHash": "24ed908e",
       "needsInterop": false
     },
     "@angular/ssr/node": {
       "src": "../../../../../../node_modules/@angular/ssr/fesm2022/node.mjs",
       "file": "@angular_ssr_node.js",
-      "fileHash": "b6581b15",
+      "fileHash": "4e3fea4b",
       "needsInterop": false
     },
     "express": {
       "src": "../../../../../../node_modules/express/index.js",
       "file": "express.js",
-      "fileHash": "a4d3356f",
+      "fileHash": "80b319fc",
+      "needsInterop": true
+    },
+    "rxjs": {
+      "src": "../../../../../../node_modules/rxjs/dist/cjs/index.js",
+      "file": "rxjs.js",
+      "fileHash": "ce57aced",
       "needsInterop": true
     }
   },
@@ -69,29 +75,32 @@
     "xhr2-TXIMV6CV": {
       "file": "xhr2-TXIMV6CV.js"
     },
-    "chunk-Q3UT2UQ6": {
-      "file": "chunk-Q3UT2UQ6.js"
+    "chunk-BZMRUP4W": {
+      "file": "chunk-BZMRUP4W.js"
     },
-    "chunk-5JEIVAW7": {
-      "file": "chunk-5JEIVAW7.js"
+    "chunk-JLA4V6LJ": {
+      "file": "chunk-JLA4V6LJ.js"
     },
-    "chunk-ABT4JNHK": {
-      "file": "chunk-ABT4JNHK.js"
+    "chunk-BYHZBSQJ": {
+      "file": "chunk-BYHZBSQJ.js"
     },
-    "chunk-ZLAKZKK3": {
-      "file": "chunk-ZLAKZKK3.js"
+    "chunk-33QAQCTR": {
+      "file": "chunk-33QAQCTR.js"
     },
-    "chunk-DUJWJXBA": {
-      "file": "chunk-DUJWJXBA.js"
+    "chunk-RBHZK66T": {
+      "file": "chunk-RBHZK66T.js"
     },
-    "chunk-J3UN27KY": {
-      "file": "chunk-J3UN27KY.js"
+    "chunk-76RGTRM2": {
+      "file": "chunk-76RGTRM2.js"
     },
-    "chunk-C2FBVMOK": {
-      "file": "chunk-C2FBVMOK.js"
+    "chunk-VDVZT7CV": {
+      "file": "chunk-VDVZT7CV.js"
     },
-    "chunk-VMFI3MXK": {
-      "file": "chunk-VMFI3MXK.js"
+    "chunk-2C6T3RDK": {
+      "file": "chunk-2C6T3RDK.js"
+    },
+    "chunk-KQN76JNR": {
+      "file": "chunk-KQN76JNR.js"
     },
     "chunk-YHCV7DAQ": {
       "file": "chunk-YHCV7DAQ.js"

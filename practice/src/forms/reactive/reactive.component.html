@@ -1,0 +1,53 @@
+<h2>Template Driven Form:</h2>
+<form [formGroup]="userForm" (ngSubmit)="saveForm()">
+    <input type="text" name="firstname" placeholder="firstname" formControlName="firstname"/>
+    @if(userForm.get('firstname')?.hasError('required') && userForm.get('firstname')?.touched) {
+        <span>Firstname is required</span>
+    }
+    <br />
+    
+    <input type="text" name="lastname" placeholder="lastname" formControlName="lastname"/>
+    @if(userForm.get('lastname')?.hasError('required') && userForm.get('lastname')?.touched) {
+        <span>Lastname is required</span>
+    }
+    <br />
+    
+    <input type="text" name="email" placeholder="email" formControlName="email"/>
+    @if(userForm.get('email')?.hasError('required') && userForm.get('email')?.touched) {
+        <span>Email is required</span>
+    }
+    <br />
+    
+    <div formGroupName="address">
+        <input type="text" name="city" placeholder="city" formControlName="city"/>
+        @if(userForm.get('address.city')?.hasError('required') && userForm.get('address.city')?.touched) {
+            <span>City is required</span>
+        }
+        <br />
+        
+        <input type="text" name="state" placeholder="state" formControlName="state"/>
+        @if(userForm.get('address.state')?.hasError('required') && userForm.get('address.state')?.touched) {
+            <span>State is required</span>
+        }
+        <br />
+        
+        <input type="text" name="country" placeholder="country" formControlName="country"/>
+        @if(userForm.get('address.country')?.hasError('required') && userForm.get('address.country')?.touched) {
+            <span>Country is required</span>
+        }
+        <br />
+        
+        <input type="text" name="zipcode" placeholder="zipcode" formControlName="zipcode"/>
+        @if(userForm.get('address.zipcode')?.hasError('required') && userForm.get('address.zipcode')?.touched) {
+            <span>Zipcode is required</span>
+        }
+        <br />
+    </div>
+    <input type="checkbox" name="married" formControlName="married">
+    <label>Married</label>
+    <br />
+    <button type="submit" [disabled]="!userForm.valid">Save</button>
+</form>
+
+<h2>Entered Values:</h2>
+<pre>{{ userForm.value | json }}</pre>

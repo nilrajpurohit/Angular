@@ -1,0 +1,198 @@
+1. What are Template-Driven Forms?
+    Template-driven forms are Angular's simpler approach to form handling where form logic is defined directly in the template using directives like ngModel and ngSubmit. The form state and validation are managed in the template rather than the component class. This approach is good for simple, straightforward forms with fewer validation rules and easier to get started.
+
+2. FormsModule Import
+    To use template-driven forms, import FormsModule from @angular/forms in your component. FormsModule provides directives like ngModel, ngForm, and form validation features. Always import it when building template-driven forms.
+    
+    Syntax:
+    import { FormsModule } from '@angular/forms';
+    
+    @Component({
+      imports: [FormsModule]
+    })
+    export class MyComponent {}
+
+3. ngModel Directive
+    ngModel creates a two-way data binding between form inputs and component properties using [(ngModel)] syntax. It automatically synchronizes changes between the template and component, and is essential for template-driven forms. ngModel also tracks form control state like validity and dirty status.
+    
+    Example:
+    Component:
+    export class LoginComponent {
+      username: string = '';
+    }
+    
+    Template:
+    <input [(ngModel)]="username" name="username">
+    <p>You entered: {{ username }}</p>
+
+4. Form Submission
+    Use ngSubmit on the form element to handle form submission when the user clicks the submit button. ngSubmit calls a component method and prevents default form behavior. Always bind ngSubmit to a method that handles the form data.
+    
+    Example:
+    Template:
+    <form (ngSubmit)="onSubmit()">
+      <input [(ngModel)]="email" name="email">
+      <button type="submit">Submit</button>
+    </form>
+    
+    Component:
+    onSubmit() {
+      console.log('Form submitted:', this.email);
+    }
+
+5. Form Validation - Required
+    Add the required attribute to input fields to mark them as mandatory. Required validation happens automatically; if a field is empty, Angular marks it as invalid. Combine with ngIf to show error messages only when validation fails.
+    
+    Example:
+    <input [(ngModel)]="username" 
+           name="username" 
+           required>
+    <span *ngIf="username === ''">Username is required</span>
+
+6. Form Validation - Pattern
+    Use the pattern attribute with regex to validate input format like email, phone, or zip code. Pattern validation checks if the input matches the regular expression. Useful for enforcing specific data formats.
+    
+    Example:
+    <input [(ngModel)]="phone" 
+           name="phone" 
+           pattern="[0-9]{3}-[0-9]{4}-[0-9]{4}">
+    <span *ngIf="phone invalid">Invalid phone format</span>
+
+7. Form Validation - Min/Max Length
+    Use minlength and maxlength attributes to validate string length. minlength checks minimum characters, maxlength prevents entering more characters. These are perfect for passwords, usernames, and descriptions.
+    
+    Example:
+    <input [(ngModel)]="password" 
+           name="password" 
+           minlength="8" 
+           maxlength="20">
+
+8. Form Validation - Email
+    Use type="email" on input fields to enable email format validation. Angular automatically validates email format. This provides basic email validation without needing custom patterns.
+    
+    Example:
+    <input type="email" 
+           [(ngModel)]="email" 
+           name="email"
+           required>
+
+9. Form Validation - Number
+    Use type="number" to accept only numeric input and validate number ranges. Combine with min and max attributes to set upper/lower bounds. Number inputs reject non-numeric characters automatically.
+    
+    Example:
+    <input type="number" 
+           [(ngModel)]="age" 
+           name="age" 
+           min="18" 
+           max="120">
+
+10. Accessing Form State with Template Reference Variables
+    Use # syntax to create a template reference variable that holds the NgForm object. This gives you access to form state like validity, dirty, touched, and individual field controls. NgForm automatically wraps your form and tracks all inputs.
+    
+    Example:
+    <form #myForm="ngForm" (ngSubmit)="onSubmit()">
+      <input [(ngModel)]="username" name="username" required>
+      <button [disabled]="!myForm.valid">Submit</button>
+    </form>
+
+11. Form Control State - Valid/Invalid
+    Every form control has a valid or invalid state based on its validators. Access validity through the form reference or individual control. Use this to disable submit buttons, hide/show sections, or apply CSS classes for visual feedback.
+    
+    Example:
+    <form #myForm="ngForm">
+      <input [(ngModel)]="email" 
+             name="email" 
+             type="email" 
+             required
+             #emailControl="ngModel">
+      <span *ngIf="!emailControl.valid && emailControl.touched">
+        Invalid email
+      </span>
+    </form>
+
+12. Form Control State - Touched/Untouched
+    A control is touched when the user focuses and leaves it (blur event). Touched is useful for showing validation errors only after user interaction, not on page load. Use touched to provide better user experience by hiding errors until user attempts input.
+    
+    Example:
+    <input [(ngModel)]="username" 
+           name="username" 
+           required
+           #userControl="ngModel">
+    <span *ngIf="!userControl.valid && userControl.touched">
+      Username is required
+    </span>
+
+13. Form Control State - Dirty/Pristine
+    A form is dirty when the user has changed input values, pristine when unchanged. Use dirty to detect if user modified the form before submission. Common use case: show "unsaved changes" warning when navigating away from a dirty form.
+    
+    Example:
+    <form #myForm="ngForm">
+      <input [(ngModel)]="name" name="name">
+      <p *ngIf="myForm.dirty">You have unsaved changes</p>
+    </form>
+
+14. Conditional Styling Based on Validation
+    Angular automatically adds CSS classes like .ng-valid, .ng-invalid, .ng-touched, .ng-untouched to form controls. Use these classes to style inputs based on their state. This enables visual feedback without needing component logic.
+    
+    Example:
+    CSS:
+    input.ng-invalid.ng-touched {
+      border: 1px solid red;
+    }
+    
+    input.ng-valid {
+      border: 1px solid green;
+    }
+
+15. Checkbox and Select Elements
+    Use [(ngModel)] with checkboxes (type="checkbox") for boolean values and select elements for multiple options. Checkboxes bind to boolean values, selects bind to the selected option value. Both work identically to text inputs with two-way binding.
+    
+    Example:
+    Checkbox:
+    <input type="checkbox" [(ngModel)]="agree" name="agree">
+    <label>I agree to terms</label>
+    
+    Select:
+    <select [(ngModel)]="country" name="country">
+      <option value="">Select Country</option>
+      <option value="US">United States</option>
+      <option value="UK">United Kingdom</option>
+    </select>
+
+16. Textarea Input
+    Use textarea element with [(ngModel)] for multi-line text input. Textarea works exactly like text inputs with ngModel binding. Perfect for comments, descriptions, and longer text content.
+    
+    Example:
+    <textarea [(ngModel)]="comments" 
+              name="comments"
+              minlength="10"
+              maxlength="500"
+              required>
+    </textarea>
+
+17. Resetting Forms
+    Call the reset() method on form reference to clear all values and reset form state (touched, dirty, valid). Resetting is useful after successful submission or when user clicks a reset button. Reset also clears all validation states.
+    
+    Example:
+    <form #myForm="ngForm" (ngSubmit)="onSubmit()">
+      <input [(ngModel)]="username" name="username">
+      <button type="submit">Submit</button>
+      <button type="button" (click)="myForm.reset()">Reset</button>
+    </form>
+
+18. Summary
+    Template-driven forms simplify form handling:
+    - Import FormsModule to use template directives
+    - Use [(ngModel)] for two-way data binding between template and component
+    - Use ngSubmit on form to handle submission
+    - Add required, pattern, minlength, maxlength for validation
+    - Use type="email", type="number" for specific validations
+    - Create template reference with # to access form state
+    - Check valid, invalid, touched, untouched, dirty, pristine properties
+    - Show errors conditionally using *ngIf with control state
+    - Use CSS classes (.ng-valid, .ng-invalid, .ng-touched) for styling
+    - Checkboxes, selects, textareas work with [(ngModel)] same as text inputs
+    - Call reset() to clear form values and state
+    - Template-driven forms are good for simple forms; use Reactive Forms for complex validation
+    
+    Best Practice: Show validation errors only after user touches field (check touched state)

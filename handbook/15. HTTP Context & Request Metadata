@@ -1,0 +1,274 @@
+1. What is HttpContext?
+    HttpContext is Angular's mechanism for passing metadata through HTTP requests without modifying the actual request. It uses HttpContextToken to create type-safe key-value pairs that interceptors can access to customize behavior per request. HttpContext enables flexible, request-specific configuration like skipping authentication, enabling retry logic, or tracking specific metrics.
+
+2. Creating HttpContextToken
+    Create HttpContextToken with a unique identifier and default value. Tokens are type-safe keys that hold specific metadata for requests. Define tokens in a separate file and import them where needed for reusability across your application.
+    
+    Example:
+    import { HttpContextToken } from '@angular/common/http';
+    
+    export const SKIP_AUTH = new HttpContextToken<boolean>(() => false);
+    export const SKIP_LOADING = new HttpContextToken<boolean>(() => false);
+    export const MAX_RETRIES = new HttpContextToken<number>(() => 3);
+
+3. Setting Context in HTTP Requests
+    Pass context object with tokens and values in HttpClient method options. Context is passed as { context } in the options object alongside params and headers. Each token can have a specific value for that request.
+    
+    Example:
+    getPublicData(): Observable<any> {
+      return this.http.get('/api/public', {
+        context: new HttpContext()
+          .set(SKIP_AUTH, true)
+          .set(SKIP_LOADING, true)
+      });
+    }
+
+4. Accessing Context in Interceptors
+    Access context values in interceptors using req.context.get(TOKEN). Interceptors run before requests go out, so check context tokens to conditionally apply logic like auth headers or retry handling. This enables interceptors to behave differently based on request context.
+    
+    Example:
+    @Injectable()
+    export class AuthInterceptor implements HttpInterceptor {
+      intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        const skipAuth = req.context.get(SKIP_AUTH);
+        if (skipAuth) {
+          return next.handle(req);
+        }
+        // Add auth header
+        const authReq = req.clone({
+          headers: req.headers.set('Authorization', 'Bearer ' + this.token)
+        });
+        return next.handle(authReq);
+      }
+    }
+
+5. Request Progress Events
+    Track upload/download progress using reportProgress option and listening to HttpProgressEvent. This enables progress bars for file uploads and downloads. Events include bytes loaded and total bytes for percentage calculation.
+    
+    Example:
+    uploadFile(file: File): Observable<HttpEvent<any>> {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      return this.http.post('/api/upload', formData, {
+        reportProgress: true,
+        responseType: 'json'
+      });
+    }
+    
+    Usage in component:
+    this.uploadFile(file).subscribe(event => {
+      if (event.type === HttpEventType.UploadProgress) {
+        const progress = (event.loaded / event.total) * 100;
+        console.log(`Progress: ${progress}%`);
+      }
+    });
+
+6. HTTP Event Types
+    HTTP requests emit different event types: Sent (request sent), UploadProgress (file upload progress), DownloadProgress (file download progress), Response (full response received), User (custom events). Each event type provides different information about request state.
+    
+    Example:
+    import { HttpEventType } from '@angular/common/http';
+    
+    this.http.get('/api/file', { reportProgress: true }).subscribe(event => {
+      if (event.type === HttpEventType.DownloadProgress) {
+        console.log('Downloaded:', event.loaded, 'of', event.total);
+      } else if (event.type === HttpEventType.Response) {
+        console.log('Download complete:', event.body);
+      }
+    });
+
+7. Request Metadata Objects
+    Store request-specific metadata using HttpContext tokens for any data your interceptors might need. Common metadata includes user ID, feature flags, retry count, request source, or custom identifiers. Metadata flows through entire request lifecycle.
+    
+    Example:
+    export const REQUEST_ID = new HttpContextToken<string>(() => '');
+    export const USER_ID = new HttpContextToken<number>(() => 0);
+    
+    getUser(userId: number): Observable<User> {
+      return this.http.get<User>(`/api/users/${userId}`, {
+        context: new HttpContext()
+          .set(USER_ID, userId)
+          .set(REQUEST_ID, crypto.randomUUID())
+      });
+    }
+
+8. Conditional Interceptor Logic with Context
+    Use context tokens in interceptors to enable/disable features per request. For example, skip caching for certain requests, enable/disable retry for specific endpoints, or apply different timeout values. Context makes interceptors flexible without hardcoding rules.
+    
+    Example:
+    export const CACHE_RESPONSE = new HttpContextToken<boolean>(() => true);
+    
+    @Injectable()
+    export class CacheInterceptor implements HttpInterceptor {
+      constructor(private cache: CacheService) {}
+      
+      intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        const shouldCache = req.context.get(CACHE_RESPONSE);
+        if (!shouldCache) {
+          return next.handle(req);
+        }
+        // Return cached response if available
+        const cached = this.cache.get(req.url);
+        if (cached) {
+          return of(cached);
+        }
+        return next.handle(req).pipe(
+          tap(event => {
+            if (event.type === HttpEventType.Response) {
+              this.cache.set(req.url, event);
+            }
+          })
+        );
+      }
+    }
+
+9. Retry Logic with Context
+    Use context tokens to control retry behavior per request. Some endpoints might need more retries (important APIs) while others need none (logout). Interceptors check retry token and apply appropriate retry strategy.
+    
+    Example:
+    export const RETRY_COUNT = new HttpContextToken<number>(() => 0);
+    
+    @Injectable()
+    export class RetryInterceptor implements HttpInterceptor {
+      intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        const retryCount = req.context.get(RETRY_COUNT);
+        return next.handle(req).pipe(
+          retry({
+            count: retryCount,
+            delay: (error, retryCount) => {
+              console.log(`Retry attempt ${retryCount}`);
+              return timer(1000 * retryCount);
+            }
+          })
+        );
+      }
+    }
+
+10. Timeout with Context
+    Set per-request timeout using context token instead of global timeout. Important requests might need longer timeout, quick health checks need shorter. Interceptors apply timeout based on context value.
+    
+    Example:
+    export const TIMEOUT_MS = new HttpContextToken<number>(() => 30000);
+    
+    @Injectable()
+    export class TimeoutInterceptor implements HttpInterceptor {
+      intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        const timeout = req.context.get(TIMEOUT_MS);
+        return next.handle(req).pipe(
+          timeout(timeout)
+        );
+      }
+    }
+
+11. Request Deduplication with Context
+    Use context to mark requests for deduplication. Send request ID in context and interceptor caches by ID, returning cached response if duplicate detected. Prevents duplicate API calls when user clicks button multiple times.
+    
+    Example:
+    export const DEDUPE_KEY = new HttpContextToken<string>(() => '');
+    
+    constructor() {
+      this.pendingRequests = new Map();
+    }
+    
+    intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+      const dedupeKey = req.context.get(DEDUPE_KEY);
+      if (dedupeKey && this.pendingRequests.has(dedupeKey)) {
+        return this.pendingRequests.get(dedupeKey);
+      }
+      
+      const request$ = next.handle(req).pipe(
+        finalize(() => this.pendingRequests.delete(dedupeKey)),
+        shareReplay(1)
+      );
+      
+      if (dedupeKey) {
+        this.pendingRequests.set(dedupeKey, request$);
+      }
+      return request$;
+    }
+
+12. Custom HTTP Options
+    Create helper functions that build standard HTTP options with context, headers, and params. This reduces duplication and ensures consistent options across requests. Export these helpers from service files for reuse.
+    
+    Example:
+    export function withAuth(token: string) {
+      return {
+        headers: new HttpHeaders({ 'Authorization': `Bearer ${token}` })
+      };
+    }
+    
+    export function withContext(context: HttpContextToken<any>, value: any) {
+      return {
+        context: new HttpContext().set(context, value)
+      };
+    }
+
+13. Logging with Context
+    Use context to pass request metadata to logging interceptor. Logging interceptor extracts request ID, user ID, and other metadata and logs complete request/response information. Context makes logging more informative without changing business logic.
+    
+    Example:
+    @Injectable()
+    export class LoggingInterceptor implements HttpInterceptor {
+      intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        const requestId = req.context.get(REQUEST_ID);
+        const startTime = Date.now();
+        
+        return next.handle(req).pipe(
+          finalize(() => {
+            const duration = Date.now() - startTime;
+            console.log(`[${requestId}] ${req.method} ${req.url} - ${duration}ms`);
+          })
+        );
+      }
+    }
+
+14. Feature Flag Control with Context
+    Use context tokens as feature flags to enable/disable features per request. Control caching, compression, logging, retry, timeout per request without code duplication. Useful for A/B testing or gradual rollout.
+    
+    Example:
+    export const ENABLE_COMPRESSION = new HttpContextToken<boolean>(() => false);
+    export const ENABLE_CACHING = new HttpContextToken<boolean>(() => true);
+    export const ENABLE_LOGGING = new HttpContextToken<boolean>(() => true);
+    
+    // Disable caching for this specific request
+    this.http.get('/api/live-data', {
+      context: new HttpContext().set(ENABLE_CACHING, false)
+    });
+
+15. Context with Error Handling
+    Pass error handling strategy via context token. Some endpoints need alert on error, others just log. Interceptor checks context and handles errors accordingly. Keeps error handling logic centralized in interceptors.
+    
+    Example:
+    export const ERROR_HANDLING = new HttpContextToken<'alert' | 'log' | 'silent'>(() => 'alert');
+    
+    @Injectable()
+    export class ErrorInterceptor implements HttpInterceptor {
+      intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        return next.handle(req).pipe(
+          catchError(error => {
+            const strategy = req.context.get(ERROR_HANDLING);
+            if (strategy === 'alert') {
+              alert('Error: ' + error.message);
+            } else if (strategy === 'log') {
+              console.error(error);
+            }
+            return throwError(() => error);
+          })
+        );
+      }
+    }
+
+16. Context and Type Safety
+    HttpContextToken provides full type safety. Generic type ensures tokens hold correct value types. This prevents accidental type mismatches and enables autocomplete in IDEs. Type safety is key benefit over plain objects.
+    
+    Example:
+    // Typed token - value must be boolean
+    export const SKIP_AUTH = new HttpContextToken<boolean>(() => false);
+    
+    // Usage - type checking ensures correct type
+    context.set(SKIP_AUTH, true); // ✓ Valid
+    context.set(SKIP_AUTH, 'true'); // ✗ Type error
+    
+    // Get ensures correct type inference
+    const value: boolean = context.get(SKIP_AUTH); // ✓ Type is boolean

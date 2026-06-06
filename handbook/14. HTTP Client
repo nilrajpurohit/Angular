@@ -1,0 +1,215 @@
+1. What is HttpClient?
+    HttpClient is Angular's service for making HTTP requests to backend APIs. It provides methods like get(), post(), put(), delete(), and patch() for different HTTP operations. HttpClient handles serialization/deserialization of JSON automatically and returns observables, making it perfect for communicating with RESTful backends.
+
+2. HttpClientModule and Injection
+    Import HttpClientModule into your application module or provide it during bootstrap to enable HTTP functionality. Inject HttpClient service into your service or component to access HTTP methods. Always import from @angular/common/http, not @angular/http (which is deprecated).
+    
+    Syntax:
+    import { HttpClientModule } from '@angular/common/http';
+    import { HttpClient } from '@angular/common/http';
+    
+    constructor(private http: HttpClient) {}
+
+3. GET Request
+    Use http.get() to fetch data from a server. GET requests retrieve data without modifying anything on the server. Always specify the URL and optionally the response type (defaults to JSON). GET requests are cacheable and idempotent (calling multiple times has same effect as calling once).
+    
+    Example:
+    getUsers(): Observable<User[]> {
+      return this.http.get<User[]>('/api/users');
+    }
+    
+    Usage in component:
+    this.userService.getUsers().subscribe(users => {
+      this.users = users;
+    });
+
+4. POST Request
+    Use http.post() to send data to server and create new resources. POST requires request body data (second parameter) to send to the server. Returns the created resource typically, so you get response data back.
+    
+    Example:
+    createUser(user: User): Observable<User> {
+      return this.http.post<User>('/api/users', user);
+    }
+    
+    Usage:
+    this.userService.createUser(newUser).subscribe(
+      createdUser => console.log('Created:', createdUser)
+    );
+
+5. PUT Request
+    Use http.put() to completely replace an existing resource on server. PUT requires URL with resource ID and the full updated object as body. It updates the entire resource, replacing all fields.
+    
+    Example:
+    updateUser(id: number, user: User): Observable<User> {
+      return this.http.put<User>(`/api/users/${id}`, user);
+    }
+
+6. PATCH Request
+    Use http.patch() to partially update a resource, changing only specified fields. PATCH is more efficient than PUT when you only modify some fields. Server merges patch data with existing resource instead of replacing entirely.
+    
+    Example:
+    patchUser(id: number, partial: Partial<User>): Observable<User> {
+      return this.http.patch<User>(`/api/users/${id}`, partial);
+    }
+
+7. DELETE Request
+    Use http.delete() to remove a resource from the server. DELETE request takes only the URL (and optional parameters), no body. Typically returns empty response or confirmation of deletion.
+    
+    Example:
+    deleteUser(id: number): Observable<void> {
+      return this.http.delete<void>(`/api/users/${id}`);
+    }
+    
+    Usage:
+    this.userService.deleteUser(1).subscribe(
+      () => console.log('User deleted'),
+      error => console.error('Error:', error)
+    );
+
+8. Request Parameters (Query Strings)
+    Pass query parameters using HttpParams to append them to URL as ?key=value. This is better than string concatenation because HttpParams handles encoding automatically. Common uses include filtering, pagination, and sorting.
+    
+    Example:
+    import { HttpParams } from '@angular/common/http';
+    
+    getUsers(page: number, limit: number): Observable<User[]> {
+      const params = new HttpParams()
+        .set('page', page.toString())
+        .set('limit', limit.toString());
+      return this.http.get<User[]>('/api/users', { params });
+    }
+
+9. Request Headers
+    Set custom HTTP headers using HttpHeaders for authorization, content-type, or custom metadata. Common headers include 'Authorization' for tokens and 'Accept' to specify response format. Headers are sent with every request matching the HttpHeaders object.
+    
+    Example:
+    import { HttpHeaders } from '@angular/common/http';
+    
+    getSecureData(): Observable<any> {
+      const headers = new HttpHeaders({
+        'Authorization': 'Bearer ' + this.token,
+        'Content-Type': 'application/json'
+      });
+      return this.http.get('/api/secure', { headers });
+    }
+
+10. Interceptors for Global Headers and Error Handling
+    HTTP interceptors intercept all HTTP requests/responses globally, allowing you to add headers, handle errors, or log requests centrally. Interceptors execute before requests go out and after responses come back. Perfect for authentication, error handling, and request/response transformation.
+    
+    Example:
+    import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
+    
+    @Injectable()
+    export class AuthInterceptor implements HttpInterceptor {
+      constructor(private token: TokenService) {}
+      
+      intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        const authReq = req.clone({
+          headers: req.headers.set('Authorization', 'Bearer ' + this.token.get())
+        });
+        return next.handle(authReq);
+      }
+    }
+
+11. Providing Interceptors
+    Register interceptors in providers array using HTTP_INTERCEPTORS token. Multiple interceptors execute in order. Always use HTTP_INTERCEPTORS multi provider to allow multiple interceptors.
+    
+    Syntax:
+    import { HTTP_INTERCEPTORS } from '@angular/common/http';
+    
+    providers: [
+      { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
+      { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true }
+    ]
+
+12. Error Handling
+    Subscribe to observable with next, error, and complete callbacks to handle errors. Use catchError operator from RxJS to intercept errors and handle them gracefully. Common approach is to log errors and show user-friendly messages.
+    
+    Example:
+    import { catchError, of } from 'rxjs';
+    
+    getUsers(): Observable<User[]> {
+      return this.http.get<User[]>('/api/users').pipe(
+        catchError(error => {
+          console.error('Error fetching users:', error);
+          return of([]); // Return empty array on error
+        })
+      );
+    }
+
+13. Loading States and Spinners
+    Track loading state using a boolean or subject to show spinners while HTTP request is in progress. Set loading true before request, false after response (success or error). Use async pipe or subscribe in template to bind spinner visibility.
+    
+    Example:
+    isLoading = false;
+    
+    getUsers() {
+      this.isLoading = true;
+      this.http.get<User[]>('/api/users').subscribe(
+        users => {
+          this.users = users;
+          this.isLoading = false;
+        },
+        error => {
+          console.error(error);
+          this.isLoading = false;
+        }
+      );
+    }
+    
+    Template:
+    <div *ngIf="isLoading">Loading...</div>
+    <div *ngIf="!isLoading">{{ users.length }} users</div>
+
+14. Response Type Options
+    Specify response type using generic syntax: http.get<Type>() or options parameter. Common types are JSON (default), text, blob (binary data), arraybuffer. This helps TypeScript understand response structure for type safety.
+    
+    Example:
+    // JSON response
+    this.http.get<User>('/api/user');
+    
+    // Text response
+    this.http.get('/api/data', { responseType: 'text' });
+    
+    // Blob (file download)
+    this.http.get('/api/file', { responseType: 'blob' });
+
+15. File Upload with FormData
+    Use FormData to send files and multipart data in POST requests. FormData automatically encodes data as multipart/form-data. Perfect for upload forms with both file and metadata.
+    
+    Example:
+    uploadFile(file: File, metadata: string): Observable<any> {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('metadata', metadata);
+      return this.http.post('/api/upload', formData);
+    }
+    
+    Template:
+    <input type="file" #fileInput>
+    <button (click)="uploadFile(fileInput.files[0], 'desc')">Upload</button>
+
+16. HTTP Methods Reference
+    Method | Purpose | Has Body | Idempotent | Safe
+    --- | --- | --- | --- | ---
+    GET | Fetch data | No | Yes | Yes
+    POST | Create resource | Yes | No | No
+    PUT | Replace resource | Yes | Yes | No
+    PATCH | Partial update | Yes | No | No
+    DELETE | Remove resource | No | Yes | No
+    HEAD | Like GET, no body | No | Yes | Yes
+
+17. RxJS Operators with HTTP Requests
+    Combine HTTP requests with RxJS operators like map, switchMap, and retry for powerful data handling. map transforms response, switchMap flattens nested observables, retry automatically retries failed requests. These operators enable sophisticated request handling patterns.
+    
+    Example:
+    getUser(id: number): Observable<User> {
+      return this.http.get<User>(`/api/users/${id}`).pipe(
+        retry(3), // Retry 3 times on failure
+        map(user => ({ ...user, fullName: user.first + ' ' + user.last })), // Transform
+        catchError(error => {
+          console.error('Failed after retries:', error);
+          return of(null);
+        })
+      );
+    }

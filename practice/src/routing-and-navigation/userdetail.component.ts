@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
     standalone: true,
     selector: 'user-detail',
     template: `
-        <h2>User Detail</h2>
+        <h2 id="userdetail">User Detail</h2>
         @if(!userDetails.id) {
             <p>User Not Found</p>
         } @else {
