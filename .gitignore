@@ -1,3 +1,7 @@
 .vscode
 node_modules
+.angular
 dist
+
+# To remove from cached old track folder or files
+# git rm -r --cached .angular 

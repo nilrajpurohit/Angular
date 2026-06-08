@@ -1,0 +1,284 @@
+1. What is Component Communication?
+    Component communication is the way different components share data and interact with each other in Angular. Components need to exchange information, trigger actions, and coordinate behavior across the application. Angular provides multiple patterns for component communication: @Input for parent-to-child, @Output for child-to-parent, services for unrelated components, and dependency injection.
+
+2. Parent to Child with @Input
+    Use @Input property decorator to pass data from parent component to child component. The parent binds a value to the child's @Input property in the template. @Input creates a one-way data flow from parent to child, with changes propagating automatically.
+    
+    Example:
+    // Child component
+    @Component({ selector: 'app-child' })
+    export class ChildComponent {
+      @Input() message: string = '';
+    }
+    
+    // Parent template
+    <app-child [message]="'Hello from parent'"></app-child>
+
+3. Child to Parent with @Output
+    Use @Output property with EventEmitter to send data from child component to parent. Child emits events, parent listens with event binding. @Output creates a one-way data flow from child to parent through events.
+    
+    Example:
+    // Child component
+    @Component({ selector: 'app-child' })
+    export class ChildComponent {
+      @Output() messageEvent = new EventEmitter<string>();
+      
+      sendMessage() {
+        this.messageEvent.emit('Hello from child');
+      }
+    }
+    
+    // Parent template
+    <app-child (messageEvent)="onChildMessage($event)"></app-child>
+
+4. Two-Way Data Binding Pattern
+    Combine @Input and @Output with matching names (following ng-model pattern) to create two-way binding. When using both @Input and @Output together, parent and child stay synchronized. The property name and output name should be propertyName and propertyNameChange.
+    
+    Example:
+    // Child component
+    @Component({ selector: 'app-counter' })
+    export class CounterComponent {
+      @Input() count: number = 0;
+      @Output() countChange = new EventEmitter<number>();
+      
+      increment() {
+        this.count++;
+        this.countChange.emit(this.count);
+      }
+    }
+    
+    // Parent template - two-way binding
+    <app-counter [(count)]="myCount"></app-counter>
+
+5. Services for Unrelated Components
+    Use services with Subjects to communicate between unrelated (sibling or distant) components. Components inject the service and subscribe to observables or call methods. Services provide centralized state and event broadcasting across component hierarchy.
+    
+    Example:
+    @Injectable({ providedIn: 'root' })
+    export class DataService {
+      private messageSubject = new Subject<string>();
+      message$ = this.messageSubject.asObservable();
+      
+      sendMessage(msg: string) {
+        this.messageSubject.next(msg);
+      }
+    }
+    
+    // Component A
+    constructor(private dataService: DataService) {
+      this.dataService.message$.subscribe(msg => console.log(msg));
+    }
+    
+    // Component B
+    constructor(private dataService: DataService) {}
+    sendToA() {
+      this.dataService.sendMessage('Hello A');
+    }
+
+6. BehaviorSubject for Shared State
+    Use BehaviorSubject in services to share mutable state across components. BehaviorSubject remembers last value and emits it to new subscribers. Perfect for maintaining app state like current user, theme settings, or cart data.
+    
+    Example:
+    @Injectable({ providedIn: 'root' })
+    export class UserService {
+      private currentUserSubject = new BehaviorSubject<User | null>(null);
+      currentUser$ = this.currentUserSubject.asObservable();
+      
+      setUser(user: User) {
+        this.currentUserSubject.next(user);
+      }
+    }
+    
+    // Any component can subscribe
+    this.userService.currentUser$.subscribe(user => {
+      if (user) console.log('Welcome', user.name);
+    });
+
+7. ViewChild for Direct Component Access
+    Use @ViewChild to get reference to child component or DOM element. Enables direct access to child component's properties and methods from parent. Available after view initializes (after ngAfterViewInit).
+    
+    Example:
+    // Parent component
+    @ViewChild(ChildComponent) childComp!: ChildComponent;
+    
+    ngAfterViewInit() {
+      console.log(this.childComp.name);
+      this.childComp.someMethod();
+    }
+    
+    // Template
+    <app-child #childRef></app-child>
+
+8. ViewChildren for Multiple Child Components
+    Use @ViewChildren to get references to all child components of same type. Returns QueryList of matching children. Useful for coordinating behavior across multiple similar child components.
+    
+    Example:
+    @ViewChildren(ChildComponent) children!: QueryList<ChildComponent>;
+    
+    ngAfterViewInit() {
+      this.children.forEach(child => {
+        console.log(child.name);
+      });
+    }
+
+9. ContentChild for Projected Content
+    Use @ContentChild to access child components that are projected into component using ng-content. Projected content is passed from parent into child's template slot. Available after content initializes (after ngAfterContentInit).
+    
+    Example:
+    // Child component with ng-content
+    @Component({
+      selector: 'app-card',
+      template: `<div class="card"><ng-content></ng-content></div>`
+    })
+    export class CardComponent {
+      @ContentChild(ButtonComponent) button!: ButtonComponent;
+    }
+    
+    // Parent
+    <app-card>
+      <app-button></app-button>
+    </app-card>
+
+10. Template Reference Variables
+    Use # syntax to create local reference to template elements or components. Access in component using @ViewChild or in event handlers using template variable directly. Template references are simpler alternative to ViewChild for single elements.
+    
+    Example:
+    // Template
+    <input #searchInput type="text">
+    <button (click)="search(searchInput.value)">Search</button>
+    
+    Component:
+    @ViewChild('searchInput') input!: ElementRef;
+    
+    ngAfterViewInit() {
+      this.input.nativeElement.focus();
+    }
+
+11. Dependency Injection for Component Communication
+    Inject parent component into child to communicate directly. Use optional injection to make it optional. Enables child to call parent methods and access parent properties, but creates tight coupling.
+    
+    Example:
+    // Parent component
+    @Component({ selector: 'app-parent' })
+    export class ParentComponent {
+      notifyChild() {
+        console.log('Parent method called');
+      }
+    }
+    
+    // Child component
+    constructor(private parent: ParentComponent) {}
+    callParent() {
+      this.parent.notifyChild();
+    }
+
+12. Sibling Component Communication
+    Communicate between siblings using shared service (BehaviorSubject pattern). Siblings don't have direct references, so service acts as mediator. Multiple sibling components subscribe to same service to stay synchronized.
+    
+    Example:
+    // Service
+    @Injectable({ providedIn: 'root' })
+    export class SharedService {
+      private dataSubject = new BehaviorSubject<any>(null);
+      data$ = this.dataSubject.asObservable();
+      
+      updateData(data: any) {
+        this.dataSubject.next(data);
+      }
+    }
+    
+    // Sibling 1
+    constructor(private service: SharedService) {
+      this.service.data$.subscribe(data => this.processData(data));
+    }
+    
+    // Sibling 2
+    constructor(private service: SharedService) {}
+    triggerUpdate() {
+      this.service.updateData({ value: 'new data' });
+    }
+
+13. ng-content for Content Projection
+    Use ng-content to create slots in child component where parent can insert content. Enables flexible component composition without hardcoding content. Parent provides content, child arranges layout.
+    
+    Example:
+    // Child component (Modal)
+    @Component({
+      selector: 'app-modal',
+      template: `
+        <div class="modal">
+          <div class="modal-header"><ng-content select=".header"></ng-content></div>
+          <div class="modal-body"><ng-content></ng-content></div>
+          <div class="modal-footer"><ng-content select=".footer"></ng-content></div>
+        </div>
+      `
+    })
+    
+    // Parent usage
+    <app-modal>
+      <h2 class="header">Title</h2>
+      <p>Body content</p>
+      <button class="footer">Close</button>
+    </app-modal>
+
+14. Query Selector for DOM Elements
+    Use document.querySelector() or ElementRef to access DOM elements directly. Less preferred than Angular's @ViewChild, but useful when working with libraries or third-party code that needs DOM access.
+    
+    Example:
+    constructor(private elRef: ElementRef) {}
+    
+    ngAfterViewInit() {
+      const element = this.elRef.nativeElement.querySelector('.my-class');
+      element.style.color = 'red';
+    }
+
+15. Router Parameters for Page-Level Communication
+    Pass data between pages using route parameters or query parameters. Perfect for master-detail patterns where clicking item shows details on another page. Router params survive navigation and can be bookmarked.
+    
+    Example:
+    // Routing with parameter
+    { path: 'user/:id', component: UserDetailComponent }
+    
+    // Navigate with parameter
+    this.router.navigate(['/user', userId]);
+    
+    // Receive parameter
+    this.route.params.subscribe(params => {
+      this.userId = params['id'];
+      this.loadUser(this.userId);
+    });
+
+16. Component Communication Patterns Reference
+    Pattern | Use Case | Example
+    --- | --- | ---
+    @Input | Parent → Child | <child [data]="value"></child>
+    @Output | Child → Parent | <child (event)="handler($event)"></child>
+    Two-Way Binding | Parent ↔ Child | <child [(value)]="prop"></child>
+    Service + Subject | Unrelated components | Inject service, subscribe to subject
+    BehaviorSubject | Shared state | New subscribers get last value
+    @ViewChild | Direct child reference | @ViewChild(Child) child!: Child
+    @ViewChildren | Multiple children | @ViewChildren(Child) children!: QueryList
+    ng-content | Content projection | <ng-content></ng-content>
+    Dependency Injection | Child accesses parent | constructor(parent: Parent)
+    Route Params | Page-level data | Navigate with params, subscribe to params
+
+17. Summary
+    Component communication enables coordination:
+    - @Input passes data from parent to child (one-way)
+    - @Output with EventEmitter sends data from child to parent
+    - Combine @Input/@Output for two-way binding pattern ([(value)])
+    - Services with Subjects enable sibling and distant component communication
+    - BehaviorSubject shares mutable state across components
+    - @ViewChild accesses child component or element directly (after view init)
+    - @ViewChildren gets QueryList of multiple children
+    - @ContentChild accesses projected content (after content init)
+    - Template reference variables (#name) for quick element access
+    - Inject parent component into child for direct communication (tight coupling)
+    - ng-content creates flexible content projection slots
+    - Route parameters enable navigation between detail pages
+    - Query parameters preserve filter/sort state in URL
+    - Always unsubscribe from service observables in ngOnDestroy
+    - Service-based communication best for sibling and unrelated components
+    - @Input/@Output best for direct parent-child relationships
+    
+    Best Practice: Use services for cross-component communication, @Input/@Output for parent-child, route params for page navigation

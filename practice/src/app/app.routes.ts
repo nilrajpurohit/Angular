@@ -14,6 +14,8 @@ import { TemplateDriven } from '../forms/template-driven/template-driven.compnen
 import { ReactiveFormComponent } from '../forms/reactive/reactive.component';
 import { HttpClientComponent } from '../http/http-client.component';
 import { ObservableComponent } from '../observable/observable.component';
+import { ParentComponent } from '../component-communication/parent.component';
+import { LifeCycleParentComponent } from '../lifecycle hooks/lifecycle-parent.component';
 
 export const routes: Routes = [
     {
@@ -88,7 +90,15 @@ export const routes: Routes = [
     {
         path: 'observable',
         component: ObservableComponent
-    },   
+    },
+    {
+        path: 'component-communication',
+        component: ParentComponent
+    },
+    {
+        path: 'life-cycle',
+        component: LifeCycleParentComponent
+    },
     {
         path: '**',
         redirectTo: 'not-found'

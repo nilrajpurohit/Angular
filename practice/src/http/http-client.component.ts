@@ -1,6 +1,8 @@
 import { Component } from "@angular/core";
-import { HttpClient, HttpParams, HttpHeaders } from "@angular/common/http";
-import { Observable } from "rxjs";
+import { HttpClient, HttpParams, HttpHeaders, HttpContextToken, HttpContext } from "@angular/common/http";
+import { Observable, catchError, of } from "rxjs";
+import { HttpInterceptorService } from './http-interceptor.service';
+import { HTTP_INTERCEPTORS } from "@angular/common/http";
 
 interface Post {
     userId: number,
@@ -15,9 +17,21 @@ interface Todo {
     userId: number
 }
 
+interface TodoResponse {
+    todos: Todo[];
+    total: number;
+    skip: number;
+    limit: number;
+}
+
+export const SKIP_CONENT_TYPE = new HttpContextToken<boolean>(() => true);
+
 @Component({
     selector: 'http-client',
     template: ``,
+    providers: [
+        { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptorService, multi: true }
+    ]
 })
 
 export class HttpClientComponent {
@@ -100,13 +114,32 @@ export class HttpClientComponent {
         })
     }
 
-    getTodos(limit:number):Observable<Todo[]> {
+    getTodos(limit:number):Observable<TodoResponse | never[]> {
         const headers = new HttpHeaders({
             // 'Authorization': 'Bearer ' + this.token,
             'Content-Type': 'application/json'
         });
         const params = new HttpParams()
         .set('limit', limit.toString());
-      return this.http.get<Todo[]>('https://dummyjson.com/todos', { headers, params });
+      return this.http.get<TodoResponse>('https://dummyjson.com/todos', { headers, params, responseType: 'json' }).pipe(
+        catchError(error => {
+          console.error('Error fetching users:', error);
+          return of([]); // Return empty array on error
+        })
+      );
+    }
+
+    uploadFile(file: File, metadata: string): Observable<any> {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('metadata', metadata);
+      return this.http.post('/api/upload', formData); // need to create this backend endpoint as api.
+    }
+
+    skipContentType(limit:number):Observable<TodoResponse> {
+        return this.http.get<TodoResponse>('https://dummyjson.com/todos', { 
+            responseType: 'json', 
+            context: new HttpContext().set(SKIP_CONENT_TYPE, true) 
+        });
     }
 }

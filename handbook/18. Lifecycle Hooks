@@ -1,0 +1,264 @@
+1. What are Lifecycle Hooks?
+
+Lifecycle hooks are special methods that Angular calls automatically at different stages of a component's or directive's life. They allow you to execute custom logic when a component is created, updated, checked, or destroyed. Lifecycle hooks help manage data loading, DOM interactions, subscriptions, and cleanup tasks.
+
+2. Lifecycle Hook Interface
+
+Angular provides interfaces for lifecycle hooks. Implementing an interface is optional but recommended because it provides type checking and improves code readability.
+
+Syntax:
+
+export class MyComponent implements OnInit {
+  ngOnInit(): void {
+    // initialization logic
+  }
+}
+3. Component Lifecycle Sequence
+
+Angular executes lifecycle hooks in a specific order during a component's lifetime.
+
+Order:
+
+constructor()
+ngOnChanges()
+ngOnInit()
+ngDoCheck()
+ngAfterContentInit()
+ngAfterContentChecked()
+ngAfterViewInit()
+ngAfterViewChecked()
+ngOnDestroy()
+
+Understanding this sequence helps you place logic in the correct hook.
+
+4. constructor()
+
+The constructor is a TypeScript feature, not an Angular lifecycle hook. It runs when Angular creates the component instance. Use it only for dependency injection and simple initialization.
+
+Example:
+
+@Component({ ... })
+export class UserComponent {
+  constructor(private userService: UserService) {
+    console.log('Constructor called');
+  }
+}
+
+Use this for: Injecting services, basic property initialization.
+
+5. ngOnChanges()
+
+ngOnChanges() runs whenever an input property changes. It executes before ngOnInit() and receives information about the changed values through SimpleChanges.
+
+Example:
+
+@Component({ ... })
+export class UserComponent implements OnChanges {
+  @Input() username!: string;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    console.log(changes['username']);
+  }
+}
+
+Use this for: Responding to @Input() changes.
+
+6. ngOnInit()
+
+ngOnInit() runs once after Angular initializes all component inputs. This is the most commonly used lifecycle hook for component setup.
+
+Example:
+
+export class UserComponent implements OnInit {
+  ngOnInit(): void {
+    console.log('Component initialized');
+  }
+}
+
+Use this for: API calls, loading data, initialization logic.
+
+7. ngDoCheck()
+
+ngDoCheck() runs during every change detection cycle. It allows you to implement custom change detection logic when Angular's default detection is not sufficient.
+
+Example:
+
+export class UserComponent implements DoCheck {
+  ngDoCheck(): void {
+    console.log('Change detection running');
+  }
+}
+
+Use this for: Custom change tracking.
+
+Note: Avoid heavy operations because this hook runs frequently.
+
+8. ngAfterContentInit()
+
+ngAfterContentInit() runs once after Angular projects external content into the component using <ng-content>.
+
+Example:
+
+export class CardComponent implements AfterContentInit {
+  ngAfterContentInit(): void {
+    console.log('Projected content initialized');
+  }
+}
+
+Use this for: Accessing projected content after initialization.
+
+9. ngAfterContentChecked()
+
+ngAfterContentChecked() runs after every check of projected content.
+
+Example:
+
+export class CardComponent implements AfterContentChecked {
+  ngAfterContentChecked(): void {
+    console.log('Projected content checked');
+  }
+}
+
+Use this for: Reacting to projected content updates.
+
+Note: Runs frequently, so avoid expensive operations.
+
+10. ngAfterViewInit()
+
+ngAfterViewInit() runs once after Angular initializes the component's view and child views. At this point, @ViewChild() and @ViewChildren() references are available.
+
+Example:
+
+export class UserComponent implements AfterViewInit {
+  @ViewChild('inputRef') input!: ElementRef;
+
+  ngAfterViewInit(): void {
+    this.input.nativeElement.focus();
+  }
+}
+
+Use this for: DOM manipulation, accessing child components.
+
+11. ngAfterViewChecked()
+
+ngAfterViewChecked() runs after every check of the component view and child views.
+
+Example:
+
+export class UserComponent implements AfterViewChecked {
+  ngAfterViewChecked(): void {
+    console.log('View checked');
+  }
+}
+
+Use this for: Responding to view updates.
+
+Note: Avoid changing state here because it may trigger additional change detection cycles.
+
+12. ngOnDestroy()
+
+ngOnDestroy() runs just before Angular destroys the component. Use it to clean up resources and prevent memory leaks.
+
+Example:
+
+export class UserComponent implements OnDestroy {
+  ngOnDestroy(): void {
+    console.log('Component destroyed');
+  }
+}
+
+Use this for: Unsubscribing from observables, removing event listeners, clearing timers.
+
+13. Unsubscribing in ngOnDestroy()
+
+When subscribing to observables manually, unsubscribe in ngOnDestroy() to avoid memory leaks.
+
+Example:
+
+export class UserComponent implements OnInit, OnDestroy {
+  private subscription!: Subscription;
+
+  ngOnInit(): void {
+    this.subscription =
+      this.userService.getUsers().subscribe();
+  }
+
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+  }
+}
+
+Best Practice: Always clean up subscriptions and resources.
+
+14. Lifecycle Hooks Example
+
+A component can implement multiple lifecycle hooks together.
+
+Example:
+
+export class UserComponent
+  implements OnInit, AfterViewInit, OnDestroy {
+
+  ngOnInit(): void {
+    console.log('Initialization');
+  }
+
+  ngAfterViewInit(): void {
+    console.log('View Ready');
+  }
+
+  ngOnDestroy(): void {
+    console.log('Cleanup');
+  }
+}
+
+Angular automatically calls each hook at the appropriate time.
+
+15. Common Use Cases
+Hook	Common Usage
+constructor	Dependency injection
+ngOnChanges	Handle input changes
+ngOnInit	API calls, initialization
+ngDoCheck	Custom change detection
+ngAfterContentInit	Access projected content
+ngAfterContentChecked	Monitor projected content
+ngAfterViewInit	Access DOM and child components
+ngAfterViewChecked	React to view updates
+ngOnDestroy	Cleanup and unsubscribe
+16. Lifecycle Flow Visualization
+Component Created
+       ↓
+   constructor()
+       ↓
+   ngOnChanges()
+       ↓
+    ngOnInit()
+       ↓
+   ngDoCheck()
+       ↓
+ngAfterContentInit()
+       ↓
+ngAfterContentChecked()
+       ↓
+ ngAfterViewInit()
+       ↓
+ngAfterViewChecked()
+       ↓
+   (Repeated Checks)
+       ↓
+   ngOnDestroy()
+17. Summary
+
+Lifecycle hooks help manage a component throughout its lifetime:
+
+constructor() creates the component instance
+ngOnChanges() responds to input changes
+ngOnInit() performs initialization tasks
+ngDoCheck() enables custom change detection
+ngAfterContentInit() runs after content projection
+ngAfterContentChecked() runs after projected content checks
+ngAfterViewInit() runs after view initialization
+ngAfterViewChecked() runs after view checks
+ngOnDestroy() performs cleanup before destruction
+
+Best Practice: Keep initialization logic in ngOnInit(), DOM-related logic in ngAfterViewInit(), and cleanup logic in ngOnDestroy(). This keeps components organized, efficient, and easy to maintain.
