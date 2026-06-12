@@ -16,6 +16,8 @@ import { HttpClientComponent } from '../http/http-client.component';
 import { ObservableComponent } from '../observable/observable.component';
 import { ParentComponent } from '../component-communication/parent.component';
 import { LifeCycleParentComponent } from '../lifecycle hooks/lifecycle-parent.component';
+import { UserProfileComponent } from '../content projection/user-profile.component';
+import { ParentCustomDirectiveComp } from '../custom directives/parent-custom-directive.component';
 
 export const routes: Routes = [
     {
@@ -98,6 +100,14 @@ export const routes: Routes = [
     {
         path: 'life-cycle',
         component: LifeCycleParentComponent
+    },
+    {
+        path: 'content-ng',
+        component: UserProfileComponent
+    },
+    {
+        path: 'custom-directive',
+        component: ParentCustomDirectiveComp
     },
     {
         path: '**',

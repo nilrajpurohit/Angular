@@ -1,0 +1,270 @@
+1. What is Environment Configuration?
+
+Environment Configuration allows you to store different settings for different environments such as development, testing, staging, and production.
+
+Instead of hardcoding values like API URLs, feature flags, or application settings, Angular lets you keep them in environment files.
+
+Use Cases:
+
+API base URLs
+Production vs Development settings
+Feature toggles
+Third-party API keys
+Debugging flags
+2. Why Use Environment Files?
+
+Without environment files:
+
+const API_URL = 'http://localhost:3000/api';
+
+When deploying to production, you'd need to manually change the URL.
+
+With environment files:
+
+apiUrl: 'http://localhost:3000/api'
+
+Angular automatically switches configurations during the build.
+
+Benefits:
+
+Cleaner code
+Easier deployment
+Environment-specific settings
+Better maintainability
+3. Default Environment Files
+
+Angular typically creates:
+
+src/
+ └── environments/
+      ├── environment.ts
+      └── environment.prod.ts
+Development Environment
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000/api'
+};
+Production Environment
+export const environment = {
+  production: true,
+  apiUrl: 'https://api.myapp.com'
+};
+4. Environment Object
+
+Each environment file exports an environment object containing configuration values.
+
+Example
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000/api',
+  appName: 'Angular App',
+  version: '1.0.0'
+};
+
+Usage:
+
+environment.apiUrl
+environment.production
+environment.version
+5. Importing Environment Values
+
+Import the environment object wherever needed.
+
+Example
+import { environment } from '../environments/environment';
+
+Use it:
+
+console.log(environment.apiUrl);
+6. Using Environment in a Component
+Component
+import { Component } from '@angular/core';
+import { environment } from '../environments/environment';
+
+@Component({
+  selector: 'app-root',
+  template: `
+    <h2>{{ apiUrl }}</h2>
+  `
+})
+export class AppComponent {
+
+  apiUrl = environment.apiUrl;
+}
+Output
+http://localhost:3000/api
+7. Using Environment in a Service
+
+Environment variables are commonly used for API calls.
+
+Service
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../environments/environment';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class UserService {
+
+  private apiUrl =
+    environment.apiUrl;
+
+  constructor(
+    private http: HttpClient
+  ) {}
+
+  getUsers() {
+    return this.http.get(
+      `${this.apiUrl}/users`
+    );
+  }
+}
+8. Build-Time File Replacement
+
+Angular replaces environment files during builds.
+
+Development Build
+ng serve
+
+Uses:
+
+environment.ts
+Production Build
+ng build --configuration production
+
+Uses:
+
+environment.prod.ts
+
+Angular automatically swaps the files.
+
+9. Configuring File Replacements
+
+In angular.json:
+
+{
+  "configurations": {
+    "production": {
+      "fileReplacements": [
+        {
+          "replace": "src/environments/environment.ts",
+          "with": "src/environments/environment.prod.ts"
+        }
+      ]
+    }
+  }
+}
+
+This tells Angular which file to replace during production builds.
+
+10. Creating Custom Environments
+
+You can create additional environments.
+
+Example
+environment.ts
+environment.prod.ts
+environment.staging.ts
+environment.qa.ts
+Staging Environment
+export const environment = {
+  production: false,
+  apiUrl: 'https://staging-api.myapp.com'
+};
+11. Adding Custom Build Configurations
+
+In angular.json:
+
+{
+  "configurations": {
+    "staging": {
+      "fileReplacements": [
+        {
+          "replace": "src/environments/environment.ts",
+          "with": "src/environments/environment.staging.ts"
+        }
+      ]
+    }
+  }
+}
+
+Build:
+
+ng build --configuration staging
+
+Serve:
+
+ng serve --configuration staging
+12. Feature Flags with Environment Files
+
+Environment files can enable or disable features.
+
+Development
+export const environment = {
+  production: false,
+  enableLogging: true
+};
+Production
+export const environment = {
+  production: true,
+  enableLogging: false
+};
+Usage
+if (environment.enableLogging) {
+  console.log('Debug Mode');
+}
+13. Production Mode Check
+
+Angular commonly uses:
+
+environment.production
+Example
+if (environment.production) {
+  console.log('Production Mode');
+} else {
+  console.log('Development Mode');
+}
+14. Environment Variables Best Practices
+Good Examples
+apiUrl
+appVersion
+featureFlags
+production
+analyticsEnabled
+Bad Examples
+userPassword
+databasePassword
+privateApiSecret
+jwtSecret
+
+Environment files are bundled into the frontend and visible to users.
+
+Never store secrets in Angular environment files.
+
+15. Angular 15+ / Angular 16+ Environment Setup
+
+Modern Angular projects may not generate the environments folder automatically.
+
+You can create it manually:
+
+src/
+ └── environments/
+      ├── environment.ts
+      └── environment.prod.ts
+
+Then configure file replacements in angular.json.
+
+Angular still fully supports environment-based builds.
+
+16. Summary
+
+Environment Configuration helps manage application settings across different environments:
+
+Store settings in environment files
+Export an environment object
+Import values wherever needed
+Use different files for development, staging, and production
+Angular automatically replaces files during builds
+Commonly used for API URLs and feature flags
+Never store secrets in frontend environment files

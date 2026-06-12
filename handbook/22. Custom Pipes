@@ -1,0 +1,291 @@
+1. What are Custom Pipes?
+
+Custom Pipes allow you to transform data before displaying it in the template. Angular provides built-in pipes like date, currency, and uppercase, but when you need custom formatting or transformations, you create your own pipe.
+
+Use Cases:
+
+Format names
+Transform text
+Filter data
+Format phone numbers
+Convert values into user-friendly text
+2. @Pipe Decorator
+
+The @Pipe decorator marks a class as a pipe and gives it a unique name that can be used in templates.
+
+Syntax:
+
+@Pipe({
+  name: 'myPipe'
+})
+export class MyPipe implements PipeTransform {}
+
+Usage:
+
+{{ value | myPipe }}
+3. Creating a Custom Pipe
+
+A custom pipe must implement the PipeTransform interface and define a transform() method.
+
+Example:
+
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({
+  name: 'greet'
+})
+export class GreetPipe implements PipeTransform {
+
+  transform(value: string): string {
+    return `Hello ${value}`;
+  }
+}
+
+Usage:
+
+{{ 'John' | greet }}
+
+Output:
+
+Hello John
+4. PipeTransform Interface
+
+Every custom pipe implements the PipeTransform interface.
+
+Syntax:
+
+transform(value: any): any {
+  return value;
+}
+
+Example:
+
+transform(value: string): string {
+  return value.toUpperCase();
+}
+
+The first argument is always the value coming from the template.
+
+5. Simple Text Transformation Pipe
+Pipe
+@Pipe({
+  name: 'reverse'
+})
+export class ReversePipe implements PipeTransform {
+
+  transform(value: string): string {
+    return value.split('').reverse().join('');
+  }
+}
+Template
+{{ 'Angular' | reverse }}
+Output
+ralugnA
+6. Passing Parameters to Pipes
+
+Custom pipes can accept additional parameters.
+
+Pipe
+@Pipe({
+  name: 'repeat'
+})
+export class RepeatPipe implements PipeTransform {
+
+  transform(value: string, count: number): string {
+    return value.repeat(count);
+  }
+}
+Template
+{{ 'Hi ' | repeat:3 }}
+Output
+Hi Hi Hi
+7. Multiple Parameters
+
+You can pass multiple arguments separated by colons.
+
+Pipe
+@Pipe({
+  name: 'surround'
+})
+export class SurroundPipe implements PipeTransform {
+
+  transform(
+    value: string,
+    prefix: string,
+    suffix: string
+  ): string {
+    return `${prefix}${value}${suffix}`;
+  }
+}
+Template
+{{ 'Angular' | surround:'[':']' }}
+Output
+[Angular]
+8. Custom Pipe for Formatting Names
+Pipe
+@Pipe({
+  name: 'fullName'
+})
+export class FullNamePipe implements PipeTransform {
+
+  transform(
+    firstName: string,
+    lastName: string
+  ): string {
+    return `${firstName} ${lastName}`;
+  }
+}
+Template
+{{ user.firstName | fullName:user.lastName }}
+Output
+John Doe
+9. Custom Pipe for Masking Data
+
+Useful for displaying sensitive information.
+
+Pipe
+@Pipe({
+  name: 'mask'
+})
+export class MaskPipe implements PipeTransform {
+
+  transform(value: string): string {
+    return '*'.repeat(value.length);
+  }
+}
+Template
+{{ password | mask }}
+Output
+********
+10. Pure Pipes (Default)
+
+By default, Angular pipes are pure.
+
+Angular executes a pure pipe only when the input value changes.
+
+Example
+@Pipe({
+  name: 'reverse'
+})
+export class ReversePipe {}
+
+Equivalent to:
+
+@Pipe({
+  name: 'reverse',
+  pure: true
+})
+export class ReversePipe {}
+Benefits
+Better performance
+Fewer executions
+Recommended for most cases
+11. Impure Pipes
+
+Set pure: false if the pipe must run during every change detection cycle.
+
+Example
+@Pipe({
+  name: 'filterItems',
+  pure: false
+})
+export class FilterItemsPipe {}
+Use Cases
+Mutating arrays
+Dynamic collections
+Real-time filtering
+Warning
+
+Impure pipes can impact performance because Angular calls them frequently.
+
+12. Custom Pipe with Arrays
+Pipe
+@Pipe({
+  name: 'joinNames'
+})
+export class JoinNamesPipe
+  implements PipeTransform {
+
+  transform(names: string[]): string {
+    return names.join(', ');
+  }
+}
+Template
+{{ users | joinNames }}
+Data
+users = ['John', 'Jane', 'Bob'];
+Output
+John, Jane, Bob
+13. Chaining Pipes
+
+Custom pipes can be combined with built-in pipes.
+
+Example
+{{ 'angular' | uppercase | reverse }}
+Processing Order
+angular
+↓ uppercase
+ANGULAR
+↓ reverse
+RALUGNA
+14. Registering a Pipe
+
+For standalone Angular applications:
+
+@Pipe({
+  name: 'reverse',
+  standalone: true
+})
+export class ReversePipe
+  implements PipeTransform {}
+
+Use it in a component:
+
+@Component({
+  imports: [ReversePipe]
+})
+export class AppComponent {}
+
+For NgModule-based applications:
+
+@NgModule({
+  declarations: [
+    ReversePipe
+  ]
+})
+export class AppModule {}
+15. Real-World Example
+Phone Number Formatter
+Pipe
+@Pipe({
+  name: 'phone'
+})
+export class PhonePipe
+  implements PipeTransform {
+
+  transform(value: string): string {
+
+    if (value.length !== 10) {
+      return value;
+    }
+
+    return `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(6)}`;
+  }
+}
+Template
+{{ '9876543210' | phone }}
+Output
+(987) 654-3210
+16. Summary
+
+Custom Pipes help transform data before displaying it in templates:
+
+Use @Pipe() to create a pipe
+Implement the PipeTransform interface
+Define transformation logic in transform()
+Use pipes with the | operator
+Pass parameters using :
+Pure pipes run only when inputs change
+Impure pipes run on every change detection cycle
+Pipes can be chained together
+Keep pipes focused on presentation logic

@@ -1,0 +1,243 @@
+1. What is Content Projection?
+
+Content Projection allows a parent component to pass HTML content into a child component and display it at a specific location. It makes components more reusable because the child component controls the layout while the parent controls the content.
+
+Example:
+
+<app-card>
+  <h2>Welcome</h2>
+  <p>This content comes from the parent component.</p>
+</app-card>
+2. <ng-content> Element
+
+The <ng-content> element acts as a placeholder where projected content will appear. Angular replaces it with the content provided by the parent component.
+
+Syntax:
+
+<ng-content></ng-content>
+
+Example:
+
+<div class="card">
+  <ng-content></ng-content>
+</div>
+3. Creating a Component with Content Projection
+
+Create a component and place <ng-content> inside its template. Any content between the component's opening and closing tags will be rendered there.
+
+Child Component Template:
+
+<div class="card">
+  <ng-content></ng-content>
+</div>
+
+Parent Component:
+
+<app-card>
+  <h3>User Profile</h3>
+  <p>Welcome back!</p>
+</app-card>
+4. Why Use Content Projection?
+
+Content projection helps create flexible and reusable UI components. Instead of hardcoding content inside a component, the parent can provide custom content.
+
+Benefits:
+
+Reusable components
+Flexible layouts
+Cleaner code
+Better separation of concerns
+Similar to React's children prop
+5. Single-slot Content Projection
+
+A single <ng-content> projects all content into one location. This is the simplest form of content projection.
+
+Example:
+
+<!-- child component -->
+<div class="container">
+  <ng-content></ng-content>
+</div>
+<!-- parent component -->
+<app-container>
+  <p>Hello Angular!</p>
+</app-container>
+6. Multi-slot Content Projection
+
+Use multiple <ng-content> elements with the select attribute to project different content into different locations.
+
+Child Component:
+
+<div class="card">
+  <header>
+    <ng-content select="[header]"></ng-content>
+  </header>
+
+  <main>
+    <ng-content></ng-content>
+  </main>
+
+  <footer>
+    <ng-content select="[footer]"></ng-content>
+  </footer>
+</div>
+
+Parent Component:
+
+<app-card>
+  <h2 header>Profile</h2>
+
+  <p>Main content goes here.</p>
+
+  <button footer>Save</button>
+</app-card>
+7. Using the select Attribute
+
+The select attribute determines which content gets projected into a specific slot. It works similarly to CSS selectors.
+
+Examples:
+
+<ng-content select=".title"></ng-content>
+
+<ng-content select="#header"></ng-content>
+
+<ng-content select="app-button"></ng-content>
+
+<ng-content select="[footer]"></ng-content>
+8. Projecting Components
+
+You can project entire Angular components, not just HTML elements. This helps compose complex UI structures.
+
+Parent Component:
+
+<app-card>
+  <app-user-info></app-user-info>
+</app-card>
+
+Child Component:
+
+<div class="card">
+  <ng-content></ng-content>
+</div>
+9. Fallback Content
+
+You can provide default content inside <ng-content>. Angular displays it only if no content is projected.
+
+Example:
+
+<ng-content>
+  <p>No content provided.</p>
+</ng-content>
+
+Behavior:
+
+Parent provides content → projected content is shown.
+Parent provides nothing → fallback content is shown.
+10. Content Projection vs Input Properties
+
+Use @Input() when passing data values. Use content projection when passing HTML structure or UI content.
+
+Using Input:
+
+<app-card [title]="'Profile'"></app-card>
+
+Using Content Projection:
+
+<app-card>
+  <h2>Profile</h2>
+</app-card>
+
+Rule:
+
+Data → @Input()
+UI/Markup → ng-content
+11. Styling Projected Content
+
+Projected content belongs to the parent component, so child component styles may not directly affect it due to Angular's view encapsulation.
+
+Example:
+
+<div class="card">
+  <ng-content></ng-content>
+</div>
+.card {
+  border: 1px solid gray;
+  padding: 1rem;
+}
+
+The card styles apply, but projected elements maintain their own styling context.
+
+12. Content Projection with Layout Components
+
+Content projection is commonly used for reusable layout components like cards, modals, panels, and dialogs.
+
+Example Modal Component:
+
+<div class="modal">
+  <ng-content></ng-content>
+</div>
+
+Usage:
+
+<app-modal>
+  <h2>Delete User</h2>
+  <p>Are you sure?</p>
+  <button>Confirm</button>
+</app-modal>
+13. Common Use Cases
+
+Content projection is widely used in:
+
+Cards
+Modals
+Dialogs
+Accordions
+Tabs
+Layout containers
+Navigation menus
+Reusable UI libraries
+
+Example:
+
+<app-card>
+  <img src="user.jpg">
+  <h3>John Doe</h3>
+  <p>Software Engineer</p>
+</app-card>
+14. Limitations of Content Projection
+
+Content projection is powerful, but has some limitations:
+
+Cannot dynamically add/remove projection slots at runtime.
+Projected content is compiled in the parent's context.
+<ng-content> itself cannot have Angular directives like *ngIf or *ngFor.
+Use ng-template for advanced dynamic content scenarios.
+15. ng-content vs ng-template
+
+Both deal with content rendering, but they serve different purposes.
+
+ng-content	ng-template
+Displays content passed by parent	Stores template for later rendering
+Used for component composition	Used for dynamic rendering
+Content renders automatically	Requires explicit rendering
+Similar to React children	Similar to reusable template
+
+Example:
+
+<ng-content></ng-content>
+<ng-template #loading>
+  Loading...
+</ng-template>
+16. Summary
+
+Content Projection is a core Angular feature for building reusable UI components:
+
+Use <ng-content> to display content from a parent component
+Single-slot projection displays all content in one place
+Multi-slot projection uses select for different sections
+Parent controls the content, child controls the layout
+Use @Input() for data and ng-content for UI markup
+Ideal for cards, modals, dialogs, tabs, and layouts
+Makes components flexible, reusable, and maintainable
+
+Best Practice: Use content projection when the parent needs to customize a component's UI structure while the child component handles the layout and styling.

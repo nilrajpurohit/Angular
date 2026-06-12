@@ -1,0 +1,250 @@
+1. What is @ViewChild?
+
+@ViewChild is a decorator used to access a child component, directive, or DOM element that exists inside the component's own template (view). It allows the parent component to directly interact with child elements after Angular creates the view.
+
+Use Cases:
+
+Access child component methods
+Access native DOM elements
+Read element values
+Focus input fields
+Trigger child component actions
+2. @ViewChild Decorator
+
+The @ViewChild decorator tells Angular to find the first matching element in the component's view and assign it to a property.
+
+Syntax:
+
+@ViewChild(ChildComponent)
+child!: ChildComponent;
+
+Example:
+
+@ViewChild('username')
+usernameInput!: ElementRef;
+3. Accessing a Child Component with ViewChild
+
+You can call methods and access properties of a child component directly.
+
+Child Component
+@Component({
+  selector: 'app-counter',
+  template: `<p>Counter Component</p>`
+})
+export class CounterComponent {
+  count = 0;
+
+  increment() {
+    this.count++;
+    console.log(this.count);
+  }
+}
+Parent Component Template
+<app-counter></app-counter>
+
+<button (click)="increase()">
+  Increase Counter
+</button>
+Parent Component
+@ViewChild(CounterComponent)
+counter!: CounterComponent;
+
+increase() {
+  this.counter.increment();
+}
+4. Accessing DOM Elements with ViewChild
+
+Use a template reference variable (#) to access HTML elements.
+
+Template
+<input #username type="text">
+
+<button (click)="focusInput()">
+  Focus
+</button>
+Component
+@ViewChild('username')
+usernameInput!: ElementRef;
+
+focusInput() {
+  this.usernameInput.nativeElement.focus();
+}
+5. Template Reference Variables
+
+Template reference variables help Angular identify elements for ViewChild.
+
+Example:
+
+<input #email>
+
+<textarea #message></textarea>
+@ViewChild('email')
+emailInput!: ElementRef;
+
+@ViewChild('message')
+messageBox!: ElementRef;
+6. ViewChild Lifecycle
+
+@ViewChild is available only after Angular initializes the component's view.
+
+Use:
+
+ngAfterViewInit() {
+  console.log(this.child);
+}
+
+Not:
+
+ngOnInit() {
+  console.log(this.child); // undefined
+}
+7. Static Option
+
+Angular provides a static option.
+
+Static True
+@ViewChild('input', { static: true })
+input!: ElementRef;
+
+Available in:
+
+ngOnInit()
+Static False (Default)
+@ViewChild('input', { static: false })
+input!: ElementRef;
+
+Available in:
+
+ngAfterViewInit()
+
+Rule:
+
+Element always exists → static: true
+Element inside *ngIf → static: false
+8. Reading Different Tokens
+
+Use read to retrieve a different object.
+
+Template
+<div #box></div>
+Component
+@ViewChild('box', { read: ElementRef })
+box!: ElementRef;
+
+Other common values:
+
+read: ElementRef
+read: ViewContainerRef
+read: TemplateRef
+9. What is @ContentChild?
+
+@ContentChild accesses content projected into a component using <ng-content>.
+
+Unlike ViewChild, it does not access elements inside the component's own template.
+
+It accesses content provided by the parent.
+
+10. ViewChild vs ContentChild
+ViewChild	ContentChild
+Looks inside component template	Looks inside projected content
+Own view	Parent-provided content
+Uses component's HTML	Uses ng-content
+Access after view init	Access after content init
+11. Basic ContentChild Example
+Child Component
+<div class="card">
+  <ng-content></ng-content>
+</div>
+Parent Component
+<app-card>
+  <h2 #title>User Profile</h2>
+</app-card>
+Child Component TS
+@ContentChild('title')
+title!: ElementRef;
+12. ContentChild Lifecycle
+
+Projected content becomes available after Angular initializes projected content.
+
+Use:
+
+ngAfterContentInit() {
+  console.log(this.title);
+}
+
+Not:
+
+ngOnInit() {
+  console.log(this.title); // undefined
+}
+13. Accessing a Projected Component
+Parent Component
+<app-card>
+  <app-button></app-button>
+</app-card>
+Child Component
+@ContentChild(ButtonComponent)
+button!: ButtonComponent;
+
+ngAfterContentInit() {
+  console.log(this.button);
+}
+
+Angular finds the projected app-button.
+
+14. ContentChild with Template Reference Variable
+Parent
+<app-card>
+  <button #saveBtn>Save</button>
+</app-card>
+Child
+@ContentChild('saveBtn')
+saveButton!: ElementRef;
+Usage
+ngAfterContentInit() {
+  this.saveButton.nativeElement.focus();
+}
+15. Real-World Example
+Custom Accordion Component
+Parent
+<app-accordion>
+  <h2 #header>Account Settings</h2>
+</app-accordion>
+Accordion Template
+<div class="accordion">
+  <ng-content></ng-content>
+</div>
+Accordion Component
+@ContentChild('header')
+header!: ElementRef;
+
+ngAfterContentInit() {
+  console.log(
+    this.header.nativeElement.textContent
+  );
+}
+
+Output:
+
+Account Settings
+16. Summary
+@ViewChild
+Accesses elements inside a component's own template
+Works with components, directives, and DOM elements
+Available after ngAfterViewInit
+Commonly used for DOM manipulation and child component communication
+
+Example:
+
+@ViewChild(CounterComponent)
+counter!: CounterComponent;
+@ContentChild
+Accesses projected content passed through <ng-content>
+Works with projected components, directives, and DOM elements
+Available after ngAfterContentInit
+Commonly used in reusable UI components such as cards, tabs, modals, and accordions
+
+Example:
+
+@ContentChild('title')
+title!: ElementRef;

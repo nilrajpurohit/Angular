@@ -1,0 +1,372 @@
+1. What are Custom Directives?
+
+Custom Directives allow you to extend the behavior of HTML elements. They can manipulate the DOM, respond to user actions, apply styles, or add reusable functionality to elements.
+
+Angular has built-in directives like:
+
+*ngIf
+*ngFor
+ngClass
+ngStyle
+
+When built-in directives aren't enough, you can create your own.
+
+Use Cases:
+
+Highlight elements
+Show/hide content
+Custom validation
+Hover effects
+Permission-based UI
+Reusable DOM behavior
+2. What is a Directive?
+
+A Directive is a class with the @Directive decorator that modifies the behavior or appearance of an element.
+
+Syntax:
+
+@Directive({
+  selector: '[appHighlight]'
+})
+export class HighlightDirective {}
+
+Usage:
+
+<p appHighlight>
+  Highlighted Text
+</p>
+3. Types of Directives
+
+Angular provides three types of directives:
+
+1. Component Directives
+
+A component is actually a directive with a template.
+
+@Component({
+  selector: 'app-user',
+  template: '<h1>User</h1>'
+})
+2. Attribute Directives
+
+Change the appearance or behavior of an existing element.
+
+<p appHighlight>
+  Text
+</p>
+
+Examples:
+
+ngClass
+ngStyle
+3. Structural Directives
+
+Add or remove elements from the DOM.
+
+<div *ngIf="isLoggedIn">
+  Welcome
+</div>
+
+Examples:
+
+*ngIf
+*ngFor
+4. Creating an Attribute Directive
+
+Create a directive using the @Directive decorator.
+
+Directive
+import { Directive } from '@angular/core';
+
+@Directive({
+  selector: '[appHighlight]'
+})
+export class HighlightDirective {}
+Usage
+<p appHighlight>
+  Angular Directives
+</p>
+
+Currently, it does nothing until we add behavior.
+
+5. ElementRef
+
+ElementRef provides direct access to the host DOM element.
+
+Example
+constructor(
+  private element: ElementRef
+) {}
+
+Access the native element:
+
+this.element.nativeElement
+6. Basic Highlight Directive
+Directive
+import {
+  Directive,
+  ElementRef
+} from '@angular/core';
+
+@Directive({
+  selector: '[appHighlight]'
+})
+export class HighlightDirective {
+
+  constructor(
+    private el: ElementRef
+  ) {
+    this.el.nativeElement.style.backgroundColor =
+      'yellow';
+  }
+}
+Usage
+<p appHighlight>
+  Highlighted Text
+</p>
+
+Result:
+
+Background becomes yellow.
+7. Renderer2
+
+Angular recommends using Renderer2 instead of directly manipulating the DOM.
+
+Why?
+Better security
+Platform independence
+Works with server-side rendering
+Example
+constructor(
+  private el: ElementRef,
+  private renderer: Renderer2
+) {}
+
+Set a style:
+
+this.renderer.setStyle(
+  this.el.nativeElement,
+  'backgroundColor',
+  'yellow'
+);
+8. Highlight Directive Using Renderer2
+Directive
+import {
+  Directive,
+  ElementRef,
+  Renderer2
+} from '@angular/core';
+
+@Directive({
+  selector: '[appHighlight]'
+})
+export class HighlightDirective {
+
+  constructor(
+    private el: ElementRef,
+    private renderer: Renderer2
+  ) {
+    this.renderer.setStyle(
+      this.el.nativeElement,
+      'backgroundColor',
+      'yellow'
+    );
+  }
+}
+Usage
+<div appHighlight>
+  Angular Directive Demo
+</div>
+9. HostListener
+
+@HostListener listens for events on the host element.
+
+Example
+@HostListener('mouseenter')
+onMouseEnter() {
+  console.log('Mouse entered');
+}
+Common Events
+@HostListener('click')
+@HostListener('mouseenter')
+@HostListener('mouseleave')
+@HostListener('keydown')
+10. Hover Highlight Directive
+Directive
+import {
+  Directive,
+  ElementRef,
+  Renderer2,
+  HostListener
+} from '@angular/core';
+
+@Directive({
+  selector: '[appHighlight]'
+})
+export class HighlightDirective {
+
+  constructor(
+    private el: ElementRef,
+    private renderer: Renderer2
+  ) {}
+
+  @HostListener('mouseenter')
+  mouseEnter() {
+    this.renderer.setStyle(
+      this.el.nativeElement,
+      'backgroundColor',
+      'yellow'
+    );
+  }
+
+  @HostListener('mouseleave')
+  mouseLeave() {
+    this.renderer.removeStyle(
+      this.el.nativeElement,
+      'backgroundColor'
+    );
+  }
+}
+Usage
+<p appHighlight>
+  Hover over me
+</p>
+11. HostBinding
+
+@HostBinding binds a property of the host element.
+
+Example
+@HostBinding('style.color')
+color = 'red';
+Usage
+<p appHighlight>
+  Red Text
+</p>
+
+Result:
+
+Text color becomes red.
+12. Directive Input Properties
+
+Directives can accept values using @Input().
+
+Directive
+@Input()
+appHighlight = 'yellow';
+Usage
+<p [appHighlight]="'lightblue'">
+  Custom Highlight
+</p>
+13. Dynamic Highlight Directive
+Directive
+import {
+  Directive,
+  Input,
+  ElementRef,
+  Renderer2
+} from '@angular/core';
+
+@Directive({
+  selector: '[appHighlight]'
+})
+export class HighlightDirective {
+
+  @Input()
+  appHighlight = 'yellow';
+
+  constructor(
+    private el: ElementRef,
+    private renderer: Renderer2
+  ) {}
+
+  ngOnInit() {
+    this.renderer.setStyle(
+      this.el.nativeElement,
+      'backgroundColor',
+      this.appHighlight
+    );
+  }
+}
+Usage
+<p [appHighlight]="'pink'">
+  Pink Background
+</p>
+
+<p [appHighlight]="'lightgreen'">
+  Green Background
+</p>
+14. Structural Directives
+
+Structural directives modify the DOM structure.
+
+Examples:
+
+<div *ngIf="show">
+  Content
+</div>
+
+<li *ngFor="let item of items">
+  {{ item }}
+</li>
+
+Custom structural directives use:
+
+TemplateRef
+ViewContainerRef
+15. Simple Custom Structural Directive
+Directive
+import {
+  Directive,
+  Input,
+  TemplateRef,
+  ViewContainerRef
+} from '@angular/core';
+
+@Directive({
+  selector: '[appIf]'
+})
+export class IfDirective {
+
+  constructor(
+    private templateRef: TemplateRef<any>,
+    private viewContainer: ViewContainerRef
+  ) {}
+
+  @Input()
+  set appIf(condition: boolean) {
+
+    if (condition) {
+      this.viewContainer.createEmbeddedView(
+        this.templateRef
+      );
+    } else {
+      this.viewContainer.clear();
+    }
+  }
+}
+Usage
+<div *appIf="isLoggedIn">
+  Welcome User
+</div>
+
+Works similarly to Angular's *ngIf.
+
+16. Summary
+
+Custom Directives let you add reusable behavior to HTML elements:
+
+Use @Directive() to create a directive
+Attribute directives modify existing elements
+Structural directives add/remove elements from the DOM
+ElementRef gives access to the host element
+Renderer2 safely manipulates the DOM
+HostListener listens to host element events
+HostBinding binds properties to the host element
+@Input() allows configurable directives
+Structural directives use TemplateRef and ViewContainerRef
+Best Practice
+Prefer Renderer2 over direct DOM manipulation.
+Keep directives focused on one responsibility.
+Use attribute directives for behavior/styling.
+Use structural directives when adding or removing DOM elements.
+Reuse directives to avoid duplicating DOM-related logic across components.
